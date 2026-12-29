@@ -169,7 +169,7 @@ function reveal(){
 function home(){
  app.innerHTML=`<section class="hero"><div class="copy"><h1>ЕГЭ по русскому<br><em>в формате игр</em></h1><p>Выбирай тему, играй и разбирай ошибки.</p>
  <button data-do="random" class="btn yellow">${icon('dice',23)}Случайная игра</button><button id="effects" role="switch" aria-label="Звук кубиков"></button></div><div class="orbit"></div>${mascot()}</section>
- <section class="under"><div class="row catalog-head"><h2>Разделы ЕГЭ</h2><span class="topic-count">47 тем</span>${search()}</div><div id="catalog-body"></div></section>`;
+ ${RV.showcase()}<section class="under"><div class="row catalog-head"><h2>Разделы ЕГЭ</h2><span class="topic-count">47 тем</span>${search()}</div><div id="catalog-body"></div></section>`;
  effectState();
  const input=$('.search input');
  function refresh(){
@@ -197,7 +197,7 @@ function topicScreen(t){
  <div class="row catalog-head"><h2>Выбери игру</h2>${shareButton('#topic/'+t.id,t.title)}</div>${gameShelf(t)}`;reveal()
 }
 function catalog(m){
- if(!m){app.innerHTML=`<div class="row catalogue-title"><h1>Каталог игр</h1><a href="#links" class="btn soft small">${icon('link',18)}Все ссылки</a></div><p class="sub">16 игр для подготовки к ЕГЭ. Под каждой игрой указаны подходящие задания.</p>${gameShelf()}`;reveal();return}
+ if(!m){app.innerHTML=`<div class="row catalogue-title"><h1>Каталог игр</h1><a href="#links" class="btn soft small">${icon('link',18)}Все ссылки</a></div><p class="sub">16 тренажёров по темам ЕГЭ, аркады и квизы.</p>${RV.showcase()}<h2 class="rv-title">Тренажёры</h2>${gameShelf()}`;reveal();return}
  app.innerHTML=`${back('#catalog','Все игры')}<div class="chosen-mode">${cover(m)}<div><h1>${m.title}</h1><p>${m.desc}</p></div></div>
  <div class="row catalog-head"><h2>Выбери тему</h2>${search()}</div><div id="shelf-filter"></div>`;
  const input=$('.search input');
@@ -206,7 +206,7 @@ function catalog(m){
 function links(){
  app.innerHTML=`<div class="row catalogue-title"><h1>Ссылки на игры</h1><button data-do="copyHome" class="btn soft small">${icon('link',18)}Русский язык Сергей Шпак</button></div>
  <p class="sub">Нажмите на игру, чтобы скопировать ссылку для ученика.</p>
- <div class="dir-tools">${search()}<select aria-label="Отфильтровать по разделу" id="groupFilter"><option value="">Все разделы</option>${groups.map(g=>`<option value="${g.id}">${g.title}</option>`).join('')}</select>
+ ${RV.links()}<div class="dir-tools">${search()}<select aria-label="Отфильтровать по разделу" id="groupFilter"><option value="">Все разделы</option>${groups.map(g=>`<option value="${g.id}">${g.title}</option>`).join('')}</select>
  <select aria-label="Отфильтровать по игре" id="gameFilter"><option value="">Все игры</option>${lineup.map(m=>`<option value="${m.id}">${m.title}</option>`).join('')}</select>
  <button data-do="copyAll" class="btn small">${icon('link',18)}<span>Скопировать всё</span></button></div>
  <div class="directory"></div>`;
@@ -443,6 +443,7 @@ function finish(title){
 }
 
 function route(){
+ RV.clear();
  clearTimeout(toastId);$('#toast').classList.remove('show');
  clearInterval(timer);game=null;stopRoll();revealObserver.disconnect();
  if(dialog.open)dialog.close();
@@ -450,16 +451,19 @@ function route(){
  if(page==='teacher'){history.replaceState(null,'','#contact');page='contact'}
  const t=topicBy(id),m=modeBy(mode),g=groups.find(s=>s.id===id);
  searchText='';
- const active=['progress','links','catalog'].includes(page)?page:page==='game'?'catalog':'games';
+ const arcadePage=['arcade','duo','group','play','join'].includes(page);
+ const active=arcadePage?'arcade':['progress','links','catalog'].includes(page)?page:page==='game'?'catalog':'games';
  document.querySelectorAll('[data-nav]').forEach(el=>{const match=el.dataset.nav===active;el.classList.toggle('active',match);if(match)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
- if(page==='game'&&t&&m&&fits(t,m))intro(t,m);
+ if(arcadePage)RV.route(page,id,mode);
+ else if(page==='game'&&t&&m&&fits(t,m))intro(t,m);
  else if(page==='game'&&m)catalog(m);
  else if(page==='topic'&&t)topicScreen(t);
  else if(page==='links')links();
  else if(page==='catalog')catalog(modeBy(id));
  else if(page==='progress')progress();
  else home();
- document.title=page==='game'&&t&&m?`${m.title} · ${t.title} — Ревизор`:page==='topic'&&t?`${t.title} — Ревизор`:page==='links'?'Ссылки на игры — Ревизор':page==='catalog'?'Каталог игр — Ревизор':'Ревизор — игры для подготовки к ЕГЭ по русскому языку';
+ RV.observe();
+ if(!arcadePage)document.title=page==='game'&&t&&m?`${m.title} · ${t.title} — Ревизор`:page==='topic'&&t?`${t.title} — Ревизор`:page==='links'?'Ссылки на игры — Ревизор':page==='catalog'?'Каталог игр — Ревизор':'Ревизор — игры для подготовки к ЕГЭ по русскому языку';
  app.focus({preventScroll:true});
  const target=page==='section'&&g?$('#s-'+g.id):page==='all'?$('.shelves'):page==='contact'?$('#contact'):null;
  if(target)target.scrollIntoView({behavior:quiet.matches?'instant':'smooth',block:'start'});
