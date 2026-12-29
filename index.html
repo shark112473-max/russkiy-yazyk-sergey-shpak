@@ -11,18 +11,23 @@
 <meta property="og:image" content="https://shark112473-max.github.io/russkiy-yazyk-sergey-shpak/assets/cat.webp">
 <link rel="icon" type="image/svg+xml" href="pad.svg">
 
-<link rel="stylesheet" href="style.css?v=2">
-<script src="bank.js" defer></script><script src="app.js" defer></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script src="bank.js?v=3" defer></script><script src="app.js?v=3" defer></script>
 </head>
 <body>
 <header><div class="wrap head">
   <a class="brand" href="#home"><img src="pad.svg" alt="" width="48" height="42">Ревизор</a>
-  <nav aria-label="Разделы сайта"><a href="#home" data-nav="games">Игры</a><a href="#progress" data-nav="progress">Мой прогресс</a><a href="#teacher" data-nav="teacher">Репетитор</a></nav>
-  <button type="button" id="music" aria-label="Включить музыку" aria-pressed="false">Музыка</button>
-  <a class="telegram" href="https://t.me/SergeyShpak" target="_blank" rel="noopener" aria-label="Написать Сергею Шпаку в Telegram"><span>Telegram</span></a>
+  <nav aria-label="Разделы сайта"><a href="#home" data-nav="games">Темы</a><a href="#catalog" data-nav="catalog">Каталог игр</a><a href="#links" data-nav="links">Ссылки</a><a href="#progress" data-nav="progress">Мой прогресс</a></nav>
+  <button type="button" id="music" role="switch" aria-label="Музыка" aria-checked="false"><span>Музыка</span><i></i></button>
 </div></header>
 <main id="app" class="wrap" tabindex="-1"><noscript>Чтобы запустить игры, включите JavaScript в браузере.</noscript></main>
-<footer class="wrap"><div><strong>Сергей Шпак</strong><a href="#teacher">Занятия по русскому языку</a></div><a href="#links">Ссылки на игры</a><a href="https://t.me/SergeyShpak" target="_blank" rel="noopener">@SergeyShpak</a></footer>
+<footer class="wrap" id="contact">
+  <div class="contact-copy"><strong>Записаться к репетитору по русскому языку</strong><span>Сергей Шпак</span></div>
+  <a class="telegram" href="https://t.me/SergeyShpak" target="_blank" rel="noopener" aria-label="Сергей Шпак в Telegram, @SergeyShpak"><span>Telegram <b>@SergeyShpak</b></span></a>
+</footer>
+<button type="button" id="top" aria-label="К началу страницы" hidden></button>
+<audio id="clatter" preload="auto" src="assets/dice.mp3"></audio>
+<dialog id="toss" aria-label="Бросок кубиков"></dialog>
 <audio id="track" preload="none" loop src="assets/play.mp3"></audio>
 <dialog id="info" aria-labelledby="dialog-title"></dialog><div role="status" id="toast"></div>
 </body></html>
