@@ -49,12 +49,26 @@ function connect(config,pin=String(1000000+seed()%9000000),attempt=0){
  let peer,upstream,started=false,ready=false,closed=false,s=null,index=1;
  const clients=new Map();
  let people=host&&!live?[player(0)]:[];
- const cleanup=()=>{closed=true;clearTimeout(deadline);peer?.destroy()};
+ const leave=()=>{if(!closed&&!host&&upstream?.open)tell(upstream,{k:'leave'})};
+ const pageExit=e=>{if(!e.persisted)leave()};
+ window.addEventListener('pagehide',pageExit);
+ const monitor=setInterval(()=>{
+   if(closed)return;
+   if(!host&&upstream?.open)tell(upstream,{k:'ping'});
+   if(host)for(const c of clients.values())if(performance.now()-c.lastSeen>23000){c.drop?.();c.close()}
+ },2400);
+ const cleanup=()=>{
+   if(closed)return;
+   const flush=!host&&upstream?.open;
+   leave();closed=true;clearTimeout(deadline);clearInterval(monitor);
+   window.removeEventListener('pagehide',pageExit);
+   if(flush)setTimeout(()=>peer?.destroy(),140);else peer?.destroy()
+ };
  const deadline=setTimeout(()=>{
    if(closed||signal.aborted)return;
-   if(!host&&attempt<1&&!config){cleanup();connect(null,pin,attempt+1);return}
+   if(!host&&attempt<3&&!config){cleanup();connect(null,pin,attempt+1);return}
    fail('Не удалось подключиться. Проверь сеть и повтори попытку.')
- },host?18500:attempt?14500:8500);
+ },host?18500:[6300,7200,9000,12000][attempt]);
  signal.addEventListener('abort',cleanup,{once:true});
  function fail(msg){
    if(closed)return;cleanup();r.clear();
@@ -88,7 +102,7 @@ function connect(config,pin=String(1000000+seed()%9000000),attempt=0){
     }
    }
  }
- screen('Подключаемся',host?'Создаём комнату…':'Ищем комнату '+pin+'…');
+ screen('Подключаемся',host?'Создаём комнату…':attempt?'Повторяем подключение · '+(attempt+1)+' из 4':'Ищем комнату '+pin+'…');
  try{peer=new Peer(host?prefix+pin:prefix+'player-'+seed().toString(36)+'-'+seed().toString(36))}catch{return fail('Нет связи с сервером комнат.')}
  peer.on('error',e=>{if(closed)return;if(started&&e.type==='network')return;if(host&&e.type==='peer-unavailable')return;
    fail(e.type==='peer-unavailable'?'Проверь код и убедись, что ведущий открыл комнату.':'Проверь подключение или попробуй другую сеть.')});
@@ -101,19 +115,25 @@ function connect(config,pin=String(1000000+seed()%9000000),attempt=0){
        const max=live?12:config.mode==='duo'?1:5;
        if(started||clients.size>=max){tell(c,{k:'full'});setTimeout(()=>c.close(),500);return}
        id=1;while(clients.has(id))id++;
-       people.push(player(id));clients.set(id,c);broadcast()
+       people.push(player(id));c.lastSeen=performance.now();clients.set(id,c);broadcast()
      });
-     c.on('data',d=>{if(!closed&&started&&clients.get(id)===c&&d?.k==='m'&&d.obj&&typeof d.obj==='object')s?.ondata?.(d.obj,id)});
-     c.on('close',()=>{
+     c.on('data',d=>{
+       if(closed||clients.get(id)!==c)return;
+       c.lastSeen=performance.now();
+       if(d?.k==='leave'){c.drop();c.close();return}
+       if(started&&d?.k==='m'&&d.obj&&typeof d.obj==='object')s?.ondata?.(d.obj,id)
+     });
+     c.drop=()=>{
        if(closed||clients.get(id)!==c)return;
        clients.delete(id);people=people.filter(p=>p.id!==id);
        if(!started)broadcast();else{if(config.id==='fleet'&&!s?.ended)return fail('Второй игрок покинул бой.');r.notify(aliases[id]+' вышел из игры');s?.onleave?.(id)}
-     })
+     };
+     c.on('close',c.drop)
    })
  }else{
    let me;
    peer.on('open',()=>{
-    if(closed)return;upstream=peer.connect(prefix+pin,{reliable:true});
+    if(closed)return;upstream=peer.connect(prefix+pin,{reliable:true,serialization:'json'});
     upstream.on('data',d=>{
      if(closed||!d)return;
      if(d.k==='full')return fail('Игра уже началась или свободных мест нет.');
