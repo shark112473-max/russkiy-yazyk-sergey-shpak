@@ -300,3 +300,11 @@ dialog input{width:100%;margin-top:24px;padding:10px}
  .hero p{max-width:60%;font-size:13px}.btn.yellow{font-size:12px;gap:4px;padding:10px}
  .subject p{font-size:11px}.links button{font-size:12px}
 }
+.title-line h1,.topic strong,.topic div,.game-name span,.feedback strong,.panel h1{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+@media(max-width:365px){
+ .title-line{flex-direction:column;gap:8px}
+ .title-line h1{font-size:24px}
+ .topic{padding-inline:12px;gap:9px}
+ .topic strong{font-size:15px}
+ .mode-top{flex-wrap:wrap}
+}
