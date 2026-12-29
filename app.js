@@ -131,19 +131,26 @@ function mascot(){
  </svg>
  ${[0,1,2].map(i=>`<b class="sound-note note${i}">${icon('music',26)}</b>`).join('')}</div>`
 }
+function featureRow(){
+ const featured=[['udarenie-imena','pulse'],['root-check','shelves'],['formy','five'],['tropy','pairs']];
+ return '<section class="popular4"><div class="row"><h2>Попробуй в игре</h2><a class="light" href="#catalog">Все 16 игр '+icon('arrow',17)+'</a></div><div class="spot4">'+featured.map(([id,mi])=>{
+  const t=topicBy(id),m=modeBy(mi);
+  return '<a href="'+path(t,m)+'">'+cover(m)+'<div><small>№ '+t.n+' · '+({4:'Ударения',7:'Формы слов',9:'Корни',22:'Тропы'})[t.n]+'</small><h3>'+m.title+'</h3></div></a>'
+ }).join('')+'</div></section>'
+}
 function groupCards(){return `<div class="subjects">${groups.map(g=>`<a href="#section/${g.id}" class="subject c${g.i}">${art(g)}<div><h3>${g.title}</h3><p>${count(g.topics.length)} <b>·</b> № ${g.range}</p></div><span class="go">${icon('arrow',19)}</span></a>`).join('')}</div>`}
 function topicCards(g,list,mode){
  return `<div class="tiles ${list.length%2?"odd":""}">${list.map((t,i)=>{
- const done=modes.filter(m=>stats[path(t,m)]).length;
+ const available=preferred(t).length,done=modes.filter(m=>stats[path(t,m)]).length;
  const wide=(list.length%3===1&&list.length>1&&(i===0||i===list.length-1))||(list.length%3===2&&i===0);
  return `<a class="topic tile c${g.i} ${wide?'span2':''}" href="${mode?path(t,mode):'#topic/'+t.id}"><span class="number">№ ${t.n}</span>
  <h3>${esc(t.title)}</h3><p>${esc(captions[t.id]||'')}</p>
- <span class="entry">${mode?'Играть':done?`Сыграно ${done} из 6`:'6 игр'} ${icon('arrow',17)}</span></a>`
+ <span class="entry">${mode?'Играть':done?`Сыграно ${done} из ${available}`:count(available,['игра','игры','игр'])} ${icon('arrow',17)}</span></a>`
  }).join('')}</div>`
 }
 function shelves(list,mode=null){
  const html=groups.map(g=>{
- const subset=g.topics.filter(t=>list.includes(t));if(!subset.length)return '';
+ const subset=g.topics.filter(t=>list.includes(t)&&(!mode||fits(t,mode)));if(!subset.length)return '';
  return `<section class="shelf c${g.i}" id="s-${g.id}"><div class="band">${art(g)}<div><h2>${g.title}</h2><p>${count(subset.length)} · ЕГЭ № ${g.range}</p></div>
  ${mode?'':`<button class="light" data-do="random" data-group="${g.id}">${icon('dice',21)}<span>Случайная игра</span></button>`}</div>
  ${topicCards(g,subset,mode)}</section>`}).join('');
@@ -166,7 +173,7 @@ function home(){
  effectState();
  const input=$('.search input');
  function refresh(){
-   $('#catalog-body').innerHTML=(searchText.trim()?'':groupCards())+`<div class="shelves">${shelves(filterTopics())}</div>`;reveal()
+   $('#catalog-body').innerHTML=(searchText.trim()?'':groupCards()+featureRow())+`<div class="shelves">${shelves(filterTopics())}</div>`;reveal()
  }
  input.oninput=()=>{searchText=input.value;refresh()};refresh()
 }
@@ -174,13 +181,14 @@ function home(){
 function rulePanel(t){return `<details class="rule"><summary>${icon('book')}Вспомнить правило ${icon('next',17)}</summary><p>${esc(t.rule)}</p></details>`}
 const shareButton=(hash,label='')=>`<button class="share" data-copy="${hash}" title="Скопировать ссылку" aria-label="Скопировать ссылку${label?' на игру «'+esc(label)+'»':''}">${icon('link',20)}<span>Скопировать ссылку</span></button>`;
 
-function cover(m){return `<div class="cover cover-${m.i}" aria-hidden="true"><div class="view"></div><b></b><i></i></div>`}
+function cover(m){return `<div class="cover cover-${m.i} ${m.i>=6?'arcCover':''}"  aria-hidden="true"><div class="view"></div><b></b><i></i></div>`}
 function gameShelf(t){
- return `<div class="games">${modes.map(m=>{
- const where=t?path(t,m):'#catalog/'+m.id;
+ return `<div class="games">${(t?preferred(t):lineup).map(m=>{
+ const eligible=topics.filter(row=>fits(row,m));
+ const where=t?path(t,m):eligible.length===1?path(eligible[0],m):'#catalog/'+m.id;
  const best=t&&stats[where];
- return `<article class="mode"><a class="mode-top" href="${where}">${cover(m)}<div><h3>${m.title}</h3>${best?`<span class="best">Рекорд ${best.best}%</span>`:''}</div></a>
- <p>${m.short}</p><div class="mode-actions"><a href="${where}" class="btn small">${icon('play',16)}${t?'Играть':'Выбрать тему'}</a>${shareButton(where,m.title)}</div></article>`
+ return `<article class="mode mode-${m.id}"><a class="mode-top" href="${where}">${cover(m)}<div><h3>${m.title}</h3>${best?`<span class="best">Рекорд ${best.best}%</span>`:''}</div></a>
+ <p>${t?playNote(t,m):m.short}</p>${!t?'<div class="for4">'+(eligible.length===47?'Все 47 тем':'ЕГЭ № '+[...new Set(eligible.map(u=>u.n))].join(', '))+'</div>':''}<div class="mode-actions"><a href="${where}" class="btn small">${icon('play',16)}${t||eligible.length===1?'Играть':'Выбрать тему'}</a>${shareButton(where,m.title)}</div></article>`
  }).join('')}</div>`;
 }
 function topicScreen(t){
@@ -189,7 +197,7 @@ function topicScreen(t){
  <div class="row catalog-head"><h2>Выбери игру</h2>${shareButton('#topic/'+t.id,t.title)}</div>${gameShelf(t)}`;reveal()
 }
 function catalog(m){
- if(!m){app.innerHTML=`<div class="row catalogue-title"><h1>Каталог игр</h1><a href="#links" class="btn soft small">${icon('link',18)}Все ссылки</a></div><p class="sub">Выбери игру, а затем тему для тренировки.</p>${gameShelf()}`;reveal();return}
+ if(!m){app.innerHTML=`<div class="row catalogue-title"><h1>Каталог игр</h1><a href="#links" class="btn soft small">${icon('link',18)}Все ссылки</a></div><p class="sub">16 игр для подготовки к ЕГЭ. Под каждой игрой указаны подходящие задания.</p>${gameShelf()}`;reveal();return}
  app.innerHTML=`${back('#catalog','Все игры')}<div class="chosen-mode">${cover(m)}<div><h1>${m.title}</h1><p>${m.desc}</p></div></div>
  <div class="row catalog-head"><h2>Выбери тему</h2>${search()}</div><div id="shelf-filter"></div>`;
  const input=$('.search input');
@@ -199,18 +207,20 @@ function links(){
  app.innerHTML=`<div class="row catalogue-title"><h1>Ссылки на игры</h1><button data-do="copyHome" class="btn soft small">${icon('link',18)}Русский язык Сергей Шпак</button></div>
  <p class="sub">Нажмите на игру, чтобы скопировать ссылку для ученика.</p>
  <div class="dir-tools">${search()}<select aria-label="Отфильтровать по разделу" id="groupFilter"><option value="">Все разделы</option>${groups.map(g=>`<option value="${g.id}">${g.title}</option>`).join('')}</select>
- <select aria-label="Отфильтровать по игре" id="gameFilter"><option value="">Все игры</option>${modes.map(m=>`<option value="${m.id}">${m.title}</option>`).join('')}</select>
+ <select aria-label="Отфильтровать по игре" id="gameFilter"><option value="">Все игры</option>${lineup.map(m=>`<option value="${m.id}">${m.title}</option>`).join('')}</select>
  <button data-do="copyAll" class="btn small">${icon('link',18)}<span>Скопировать всё</span></button></div>
  <div class="directory"></div>`;
  const input=$('.search input'), group=$('#groupFilter'), mode=$('#gameFilter');
  function refresh(){
    searchText=input.value;
-   const list=filterTopics().filter(t=>!group.value||getGroup(t).id===group.value),ms=modes.filter(m=>!mode.value||m.id===mode.value);
+   const ms=lineup.filter(m=>!mode.value||m.id===mode.value);
+   const list=filterTopics().filter(t=>(!group.value||getGroup(t).id===group.value)&&ms.some(m=>fits(t,m)));
+   const choices=t=>preferred(t).filter(m=>ms.includes(m));
    $('[data-do="copyAll"]').disabled=!list.length;
-   $('[data-do="copyAll"] span').textContent=`Скопировать всё (${list.length*ms.length})`;
+   $('[data-do="copyAll"] span').textContent=`Скопировать всё (${list.reduce((n,t)=>n+choices(t).length,0)})`;
    $('.directory').innerHTML=list.length?list.map(t=>`<article class="line c${getGroup(t).i}">
     <div class="line-heading"><a class="name" href="#topic/${t.id}"><span class="number">№ ${t.n}</span><h3>${esc(t.title)}</h3></a><button data-copy="#topic/${t.id}" class="light">${icon('link',17)}На тему</button></div>
-    <div class="links">${ms.map(m=>`<button data-copy="${path(t,m)}" aria-label="Скопировать ссылку — ${esc(t.title)}, ${m.title}">${cover(m)}<span>${icon('link',15)}${m.title}</span></button>`).join('')}</div></article>`).join(''):'<div class="empty"><h3>По этим условиям ничего не найдено</h3><p>Попробуйте другой запрос или выберите все разделы.</p><button class="btn soft small" data-do="resetSearch">Сбросить фильтры</button></div>';
+    <div class="links">${choices(t).map(m=>`<button data-copy="${path(t,m)}" aria-label="Скопировать ссылку — ${esc(t.title)}, ${m.title}">${cover(m)}<span>${icon('link',15)}${m.title}</span></button>`).join('')}</div></article>`).join(''):'<div class="empty"><h3>По этим условиям ничего не найдено</h3><p>Попробуйте другой запрос или выберите все разделы.</p><button class="btn soft small" data-do="resetSearch">Сбросить фильтры</button></div>';
    reveal();
  }
  input.oninput=group.onchange=mode.onchange=refresh;refresh()
@@ -234,12 +244,13 @@ function progress(){
 
 function intro(t,m){
  const hint=t.q.some(q=>canPlace(t,q))&&['grid','life'].includes(m.id)?'<p class="hint">Нажимай на номера в тексте, затем проверяй ответ.</p>':'';
- app.innerHTML=`<div class="arena"><div class="toolbar">${back('#topic/'+t.id,'К выбору игры')}${shareButton(path(t,m))}</div>
- <section class="intro panel">${cover(m)}<h1>${m.title}</h1><strong>№ ${t.n} · ${esc(t.title)}</strong><p>${brief(t,m)}</p>${hint}
+ app.innerHTML=`<div class="arena"><div class="toolbar">${back('#topic/'+t.id,'К выбору игры')}${shareButton(roundLink(t,m))}</div>
+ <section class="intro panel">${cover(m)}<h1>${m.title}</h1><strong>№ ${t.n} · ${esc(t.title)}</strong><p>${playNote(t,m,true)}</p>${hint}${deckPicker(t,m)}
  <button data-do="start" class="btn">${icon('play',18)}Начать игру</button></section>${rulePanel(t)}</div>`;
 }
 
 function start(t,m,review=null){
+ if(custom(t,m)){launch(t,m,review);return}
  clearInterval(timer);
 
  const type=review?'review':m.id;
@@ -441,7 +452,8 @@ function route(){
  searchText='';
  const active=['progress','links','catalog'].includes(page)?page:page==='game'?'catalog':'games';
  document.querySelectorAll('[data-nav]').forEach(el=>{const match=el.dataset.nav===active;el.classList.toggle('active',match);if(match)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')});
- if(page==='game'&&t&&m)intro(t,m);
+ if(page==='game'&&t&&m&&fits(t,m))intro(t,m);
+ else if(page==='game'&&m)catalog(m);
  else if(page==='topic'&&t)topicScreen(t);
  else if(page==='links')links();
  else if(page==='catalog')catalog(modeBy(id));
@@ -462,6 +474,7 @@ document.addEventListener('click',async e=>{
  if(btn.id==='effects'){fxEnabled=!fxEnabled;save('dice',fxEnabled);effectState();toast(fxEnabled?'Звук кубиков включён':'Звук кубиков выключен');return}
  if(btn.hash&&btn.hash===location.hash&&btn.origin===location.origin){e.preventDefault();route();return}
  if(d.copy){if(await copyLink(d.copy)){btn.classList.add('copied');setTimeout(()=>btn.classList.remove('copied'),1400)}return}
+ if(d.arc){act4(d.arc,+d.k);return}
  if(d.pos){togglePos(btn);return}
  if(d.answer){answer(+d.answer);return}
  if(d.from!=null||d.to!=null){pairClick(btn);return}
@@ -490,7 +503,7 @@ document.addEventListener('click',async e=>{
  }
 });
 document.addEventListener('keydown',e=>{
- if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||dialog.open||game?.stage!=='playing')return;
+ if(game?.arcade||e.repeat||e.ctrlKey||e.metaKey||e.altKey||dialog.open||game?.stage!=='playing')return;
  if(/^[1-9]$/.test(e.key)&&$('[data-pos]')){togglePos($(`[data-pos="${e.key}"]`));return}
  const idx=['1','ArrowLeft'].includes(e.key)?0:['2','ArrowRight'].includes(e.key)?1:e.key==='3'?2:null;
  if(idx!=null)document.querySelectorAll('[data-answer]')[idx]?.click();
@@ -549,11 +562,13 @@ function goRoll(){
 }
 function throwDice(id){
  if(roll)return;
- const g=groups.find(g=>g.id===id)||pick(groups),m=pick(modes),t=pick(g.topics);
+ const g=groups.find(g=>g.id===id)||pick(groups);
+ const pool=id?g.topics.filter(t=>filterTopics().includes(t)):g.topics;
+ const t=pick(pool.length?pool:g.topics),deck=sample(preferred(t),6),slot=Math.floor(Math.random()*6),m=deck[slot];
  roll={g,m,t};
  toss.className='toss';
  toss.innerHTML=`<button class="x-roll" aria-label="Отменить бросок">${icon('close')}</button>
- <div class="glints" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i style="--theta:${i*36}deg;--dt:${i%3*65}ms"></i>`).join('')}</div><div class="table">${die(g.i+1,0)}${die(m.i+1,1)}</div>
+ <div class="glints" aria-hidden="true">${Array.from({length:10},(_,i)=>`<i style="--theta:${i*36}deg;--dt:${i%3*65}ms"></i>`).join('')}</div><div class="table">${die(g.i+1,0)}${die(slot+1,1)}</div>
  <div class="pick-info" aria-live="polite"><h2 id="pick-title">Бросаем кубики…</h2><p id="pick-topic">Первый кубик — раздел, второй — игра</p></div>
  <button id="skip">${quiet.matches?'К игре':'Пропустить анимацию'}</button>`;
  toss.showModal();$('#skip').onclick=goRoll;$('.x-roll').onclick=stopRoll;
@@ -596,6 +611,446 @@ function submitSlots(){
  $('[data-do="submitSlots"]').disabled=true;
  answer(key===given?1:2)
 }
+
+
+
+
+const packs={
+ 'root-check':['ao','А','О'],'root-shift':['alternating','А','О'],
+ 'prefix-meaning':['prefix','ПРЕ','ПРИ'],'prefix-letters':['zs','З','С'],
+ 'suffix-noun':['suffix','Е','И'],'suffix-verb':['verb','О','Ы'],
+ 'verb-endings':['ending','Е','И'],'participle-vowels':['participle','У / Ю','А / Я'],
+ 'ne-words':['neg','Слитно','Раздельно'],'ne-ni':['particles','НЕ','НИ'],
+ 'joined-unions':['together','Слитно','Раздельно'],'joined-hyphen':['hyphen','Через дефис','Раздельно'],
+ 'nn-adjectives':['nn','Н','НН'],'nn-participles':['nnVerb','Н','НН']
+};
+const extras=[
+ ['pulse','Ударная волна','Выбери ударную гласную в слове.','Коснись гласной, на которую падает ударение. За каждый точный ответ загорается деление звуковой волны. Собери серию из десяти попаданий.',t=>t.n===4],
+ ['shelves','По полочкам','Разложи слова по трём типам корней.','Распредели шесть карточек по типу выделенной гласной. Перетащи слово на полку или нажми на слово и на нужную полку. До проверки слово можно вернуть.',t=>t.n===9],
+ ['drift','Буквенный дрифт','Отправляй слова на нужную полосу.','Посмотри на пропуск и выбери одну из двух полос. Проведи карточку влево или вправо, нажми на кнопку либо используй стрелки. Сколько слов подряд получится написать верно?',t=>!!packs[t.id]],
+ ['five','Одна из пяти','Найди ошибку и впиши верную форму.','В каждом раунде пять строк. Только в одной неверно образована выделенная форма. Нажми на неё и напиши исправленное слово без остальной фразы.',t=>t.n===7],
+ ['press','Печать редактора','Проверь шесть форм и поставь печати.','Выбери печать «Норма» или «Ошибка» и отметь все подходящие карточки. Сменить печать можно в любой момент. Проверь весь лист, чтобы увидеть исправления.',t=>t.n===7],
+ ['comma','Мастер запятых','Расставь запятые без подсказок и номеров.','Нажимай на слова, после которых нужна запятая. Повторное нажатие убирает знак. Проверка покажет лишние и пропущенные запятые.',t=>t.n>=16&&t.n<=20],
+ ['memo','Двойники','Запомни карты и открой пары по смыслу.','Открывай по две карты. Найди термин для каждого примера. При промахе посмотри на обе карты и закрой их. В зачёт идут пары, открытые без промаха. После игры можно повторить сложные раунды.',t=>t.n===22],
+ ['vault','Код сейфа','Подбери трёхзначный код по заданиям.','Три замка, три задания. Номер ответа становится цифрой кода. Переключайся между замками и меняй цифры до проверки. На каждый сейф есть две попытки. В зачёт идёт первая.',()=>true],
+ ['odd','Лишний кристалл','Вычисли слово, которое пишется иначе.','У трёх кристаллов одно написание, у четвёртого — другое. Найди исключение из ряда и укажи, что нужно на месте пропуска.',t=>!!packs[t.id]],
+ ['tower','Башня знаний','Строй башню и выбирай, когда закрепить этажи.','Верный ответ даёт этаж. После каждого успеха можно закрепить этажи или продолжить серию с растущим бонусом. Ошибка сносит все незакреплённые этажи. Построй как можно выше за десять ходов.',()=>true]
+].map(([id,title,short,desc,allows],i)=>({id,title,short,desc,allows,i:i+6}));
+modes.push(...extras);
+const fits=(t,m)=>!m.allows||m.allows(t);
+const specialPair=(t,m)=>m.id==='pairs'&&(t.n===4||t.n===22);
+const custom=(t,m)=>m.i>=6||specialPair(t,m);
+const preferred=t=>[...extras.filter(m=>fits(t,m)&&m.i!==13&&m.i!==15),...modes.slice(0,6),modeBy('vault'),modeBy('tower')].sort((a,b)=>Number(specialPair(t,b)&&t.n===22)-Number(specialPair(t,a)&&t.n===22));
+const lineup=[...extras,...modes.slice(0,6)];
+function deckOption(t,m){
+ const opt=location.hash.split('/')[3];
+ return t.id==='root-shift'&&['drift','odd'].includes(m.id)&&['ao','ei'].includes(opt)?opt:''
+}
+function roundLink(t,m){
+ const opt=deckOption(t,m);
+ return path(t,m)+(opt?'/'+opt:'')
+}
+function deckPicker(t,m){
+ if(t.id!=='root-shift'||!['drift','odd'].includes(m.id))return '';
+ const choice=deckOption(t,m);
+ return '<div class="options4" aria-label="Чередование гласных">'+[['ao','А или О'],['ei','Е или И'],['','Вперемешку']].map(([key,label])=>'<a href="'+path(t,m)+(key?'/'+key:'')+'" '+(key===choice?'aria-current="true"':'')+'>'+label+'</a>').join('')+'</div>'
+}
+function pairNote(t,full=false){
+ return t.n===22?(full?'Соедини каждый термин слева с подходящим примером справа. Чтобы изменить пару, снова выбери термин и укажи другой пример. Сверь все три пары одновременно.':'Соедини приём с примером его употребления.'):(full?'На какую по счёту гласную падает ударение? Соедини каждое слово с номером ударного слога. Считай от начала слова.':'Соедини слово с номером ударного слога.')
+}
+function playNote(t,m,full=false){
+ if(specialPair(t,m))return pairNote(t,full);
+ if(m.id==='drift'||m.id==='odd'){
+  const [,a,b]=packs[t.id];return (t.id==='root-shift'?({ao:'А или О',ei:'Е или И'}[deckOption(t,m)]||'А или О, Е или И'):a+' или '+(b.length>3?b.toLowerCase():b))+'? '+(full?m.desc:m.short)
+ }
+ return full?brief(t,m):m.short
+}
+
+
+
+
+const sample=(a,n)=>shuffle(a).slice(0,n);
+const groupByN=(arr,n)=>Array.from({length:Math.floor(arr.length/n)},(_,i)=>arr.slice(i*n,i*n+n));
+const letterVowel=/[аеёиоуыэюя]/i;
+const accented=/[АЕИОУЫЭЮЯ]/;
+const cleanWord=s=>s.replace(/[\[\]]/g,'');
+const markWord=s=>esc(s).replace(/\[([^\]]+)\]/g,'<b>$1</b>');
+const correction=(row,wrong)=>wrong?row[0]:row[0].replace(/\[[^\]]+\]/,`[${row[1]}]`);
+const eqWord=s=>s.trim().toLowerCase().replace(/ё/g,'е').normalize('NFC');
+const rootNames=['Проверяемая','Непроверяемая','Чередование'];
+function masked(text,key){
+ return text.replace(/\[([^\]]+)\]/,(_,a)=>{
+  if(key==='neg')return '(не)';
+  if(key==='together'){
+   const full=a.replace(/\s/g,'');
+   const first=/^что/i.test(full)?3:/^при/i.test(full)?3:/^и/i.test(full)?1:/^так/i.test(full)?3:2;
+   return '('+full.slice(0,first)+')'+full.slice(first)
+  }
+  return '…'
+ })
+}
+function soundGroups(t){
+ const list=lessonData.stress[t.id].filter(([s])=>s.match(/[аеёиоуыэюя]/gi).length>=3);
+ const bins=[1,2,3].map(n=>shuffle(list.filter(([s])=>s.match(/[аеёиоуыэюя]/gi).findIndex(c=>accented.test(c))===n-1)));
+ const seen=new Set();
+ return Array.from({length:3},()=>bins.map((pool,i)=>{
+   const [s,why]=pool.find(item=>!seen.has(item))||pick(pool);seen.add(pool.find(p=>p[0]===s));
+   return [s.toLowerCase(),`${i+1}-й слог`,s+'. '+why]
+ }))
+}
+function wordsFor(t,odd){
+ const group=deckOption(t,modeBy(odd?'odd':'drift'));
+ const list=t.id==='root-shift'?[packs[t.id],['ei','Е','И']].filter((_,i)=>!group||i===Number(group==='ei')):[packs[t.id]];
+ return shuffle(list.flatMap(([key,a,b])=>{
+  const deck=lessonData.ortho[key],labels=[a,b];
+  if(!odd)return sample(deck,12/list.length).map(row=>({key,row,labels}));
+  const sets=[0,1].map(i=>shuffle(deck.filter(row=>row[1]===i)));
+  return shuffle([0,1,0,1]).slice(0,4/list.length).map(out=>{
+   const rows=shuffle([sets[out].pop(),...sets[1-out].splice(0,3)]);
+   return {key,rows,labels,out,answer:rows.findIndex(v=>v[1]===out)}
+  })
+ }))
+}
+function formsFor(t,stamp){
+ const deck=lessonData.forms.filter(x=>t.id==='chislitelnye'?[2,3].includes(x[3]):true);
+ if(stamp)return groupByN(sample(deck,18),6).map(rows=>{
+  const bad=sample([0,1,2,3,4,5],pick([2,3,4]));
+  return {rows,bad:rows.map((_,i)=>+bad.includes(i))}
+ });
+ const wrong=t.id==='chislitelnye'?sample(deck,5):shuffle([0,1,2,3,4].map(i=>pick(deck.filter(x=>x[3]===i))));
+ const unused=shuffle(deck.filter(x=>!wrong.includes(x)));
+ return wrong.map(item=>{
+   if(unused.length<4)unused.push(...shuffle(deck.filter(x=>!wrong.includes(x)&&!unused.includes(x))));
+   const rows=shuffle([item,...unused.splice(0,4)]);
+   return {rows,answer:rows.indexOf(item)}
+ })
+}
+function commaTask(q){
+ const tokens=q[0].replace(/^Где нужны запятые\?\s*/,'').split(/\s+/);
+ const words=[],places=[];
+ for(const x of tokens){
+  const match=x.match(/^\((\d+)\)$/);
+  if(match){if(q[1].split(', ').includes(match[1]))places.push(words.length-1)}
+  else words.push(x)
+ }
+ return {q,words,places}
+}
+function roundsFor(t,m){
+ switch(m.id){
+  case 'pulse':return sample(lessonData.stress[t.id],10).map(([word,why])=>({word,why,answer:word.search(accented)}));
+  case 'shelves':{
+   const bins=rootNames.map((_,i)=>sample(lessonData.ortho.roots.filter(r=>r[1]===i),6));
+   return [0,1,2].map(i=>({rows:shuffle(bins.flatMap(b=>b.slice(i*2,i*2+2)))}))
+  }
+  case 'drift':case 'odd':return wordsFor(t,m.id==='odd');
+  case 'five':case 'press':return formsFor(t,m.id==='press');
+  case 'comma':return sample(t.q,6).map(commaTask);
+  case 'pairs':case 'memo':{
+   const source=lessonData.tropes[t.id];
+   const data=t.n===4?soundGroups(t):m.id==='pairs'&&t.id==='tropy'&&!stats[path(t,m)]?[source[0],...sample(source.slice(1),2)]:sample(source,3);
+   return data.map(rows=>({rows:shuffle(rows)}))
+  }
+  case 'vault':return groupByN(sample(t.q,9),3).map(rows=>({rows,opts:rows.map(()=>shuffle([1,2,4]))}));
+  case 'tower':return shuffle(t.q).map(q=>({q,opts:shuffle([1,2,4])}))
+ }
+}
+function launch(t,m,rounds){
+ clearInterval(timer);
+ game={t,m,type:rounds?'review':m.id,arcade:true,stage:'playing',rounds:rounds||roundsFor(t,m),index:0,good:0,total:0,tries:0,miss:new Set(),log:[],streak:0,secured:0,loose:0,mult:1};
+ app.innerHTML=`<div class="arena playing arcade arc-${m.id}"><div class="toolbar"><button data-do="leave" class="light">${icon('close',18)}Выйти</button>${shareButton(roundLink(t,m))}</div>
+ <div class="game-name"><h2>${rounds?'Работа над ошибками':m.title}</h2><span>№ ${t.n} · ${esc(t.title)}</span></div>
+ <div id="status"></div><section id="field"></section>${rulePanel(t)}</div>`;
+ beginRound();window.scrollTo(0,0)
+}
+function beginRound(){
+ const g=game;
+ if(g.index>=g.rounds.length){finishArcade();return}
+ const r=g.rounds[g.index];g.round=r;g.locked=false;
+ const s=g.state={pick:null,side:null,marks:[],chosen:new Set(),open:[],won:new Set(),wrong:new Set(),index:0,pass:0};
+ if(g.m.id==='memo')s.deck=shuffle([0,1,2,3,4,5]);
+ if(g.m.id==='pairs'){
+   s.order=shuffle([0,1,2]);if(s.order.every((v,i)=>i===v))s.order=[2,0,1]
+ }
+ if(g.m.id==='press')s.pick=0;
+ if(g.m.id==='shelves')s.pick=0;
+ $('#field').innerHTML='<div class="panel activity"><div id="board4"></div><div id="verdict" aria-live="polite"></div></div>';
+ meter();renderBoard();
+ if($('#status').getBoundingClientRect().top<$('header').offsetHeight)$('#status').scrollIntoView({block:'start'})
+}
+function meter(){
+ const g=game;
+ const progress=g.index+Number(g.locked);
+ $('#status').innerHTML=`<div class="row"><strong>Раунд ${g.index+1} из ${g.rounds.length}</strong><span>${g.m.id==='memo'?`Ходов ${g.tries} · `:''}${g.total?`${g.good} из ${g.total} верно`:'Вперёд!'}</span></div><div class="bar"><i style="--start:${g.index*100/g.rounds.length}%;--end:${progress*100/g.rounds.length}%"></i></div>`
+}
+const choice=(key,i,label,sel=false,cls='',attrs='')=>`<button type="button" class="pick4 ${cls}" data-arc="${key}" data-k="${i}" aria-pressed="${sel}" ${attrs}>${label}</button>`;
+const cmd=(key,txt,disabled=false,cls='')=>`<button type="button" class="btn small ${cls}" data-arc="${key}" ${disabled?'disabled':''}>${txt}</button>`;
+const row4=(ok,label,answer,why)=>({ok:!!ok,label,answer,why});
+const how=text=>`<p class="how">${text}</p>`;
+function complete(lines,customNext=''){
+ const g=game;if(g.locked)return;
+ g.locked=true;
+ const hits=lines.filter(x=>x.ok).length;
+ g.total+=lines.length;g.good+=hits;g.log.push(...lines);
+ const ok=hits===lines.length;
+ if(!ok)g.miss.add(g.round);
+ g.streak=ok?g.streak+1:0;
+ const map={shelves:'back4',pairs:'left',press:'stamp'};
+ if(map[g.m.id])lines.forEach((v,i)=>{
+  const el=$('[data-arc="'+map[g.m.id]+'"][data-k="'+i+'"]');
+  el?.classList.add(v.ok?'correct':'wrong');
+ });
+ meter();$('#board4').querySelectorAll('button,input').forEach(x=>x.disabled=true);
+ $('#verdict').innerHTML=`<div class="feedback ${ok?'yes':'no'}"><strong>${icon(ok?'ok':'close',20)}${g.m.id==='memo'&&lines.length>1?'Без промаха — '+hits+' из '+lines.length:lines.length>1?`Верно ${hits} из ${lines.length}`:ok?'Верно!':"Разберём ошибку"}${ok&&g.streak>1?' · Серия '+g.streak:''}</strong>
+ ${lines.map(x=>`<div class="reason ${x.ok?'hit':'miss'}">${lines.length>1?icon(x.ok?'ok':'close',16):''}<div><b>${esc(x.answer)}</b><p>${esc(x.why)}</p></div></div>`).join('')}</div>
+ <div class="next4">${customNext||cmd('proceed',g.index===g.rounds.length-1?'К результату':'Дальше '+icon('arrow',18))}</div>`;
+ const v=$('#verdict');if(v.getBoundingClientRect().bottom>innerHeight-4){
+  if(v.offsetHeight>innerHeight-$('header').offsetHeight-30)v.scrollIntoView({block:'start'});
+  else v.scrollIntoView({block:'nearest'})
+ }
+}
+function finishArcade(){
+ const g=game;g.stage='result';g.locked=true;registerResult();
+ const pct=Math.round(100*g.good/g.total);
+ const subtitle=g.m.id==='tower'?`Высота башни — ${count(g.secured+g.loose,['этаж','этажа','этажей'])}`:g.m.id==='memo'?`Все пары собраны за ${count(g.tries,['ход','хода','ходов'])}`:g.m.id==='vault'?`Открыто сейфов — ${g.tries} из ${g.rounds.length}`:'';
+ const wrong=g.log.filter(x=>!x.ok);
+ $('#status').innerHTML='';
+ $('#field').innerHTML=`<section class="panel result">${icon('trophy',50)}<h1>${pct===100?'Без ошибок!':pct>=70?'Отличный результат!':'Игра завершена'}</h1><p>Верно <b>${g.good} из ${g.total}</b> · ${pct}%${subtitle?'<br>'+subtitle:''}</p>
+ <div class="result-actions">${wrong.length?cmd('review4',`Повторить раунды с ошибками (${g.miss.size})`):''}${cmd('again4','Ещё раз',false,wrong.length?'soft':'')}<a class="light" href="#topic/${g.t.id}">Другие игры ${icon('arrow',17)}</a></div></section>
+ ${wrong.length?`<section class="explanations"><h2>Разбор ошибок</h2>${wrong.map(x=>`<div class="review"><strong>${esc(x.label)}</strong><b>${esc(x.answer)}</b><p>${esc(x.why)}</p></div>`).join('')}</section>`:''}`;
+ $('.toolbar button').outerHTML=back('#topic/'+g.t.id,'К выбору игры');window.scrollTo(0,0);
+ if(pct>=80)celebrate()
+}
+
+
+
+
+function stageArt(m){return `<div class="scene4">${cover(m)}</div>`}
+const confirm4=(ready=true,text='Проверить')=>cmd('confirm',text,!ready);
+const allMarked=(rows,s)=>rows.every((_,i)=>s.marks[i]!=null);
+const choose4=(key,opts,selected,cls='')=>`<div class="lanes4 ${cls}">${opts.map((v,i)=>choice(key,i,v,selected===i)).join('')}</div>`;
+const compact=n=>['А','Б','В'][n];
+const answers4=(row,opts,id)=>`<div class="answers4">${opts.map((key,i)=>choice('option',i,`<kbd>${i+1}</kbd><span>${esc(row[key])}</span>`,i===id)).join('')}</div>`;
+function renderBoard(){
+ const g=game,s=g.state,r=g.round,m=g.m.id,el=$('#board4');
+ const faces=()=>r.rows.map((item,i)=>choice('row',i,`<i>${i+1}</i><span>${markWord(correction(item,i===r.answer))}</span>`,s.pick===i)).join('');
+ const sorter=()=>`<div class="tray4">${r.rows.map(([text],i)=>s.marks[i]==null?choice('grab',i,markWord(text),s.pick===i,'word4',`draggable="true"`):'').join('')||'<span>Все слова на полках</span>'}</div>
+ <div class="bins4">${rootNames.map((title,i)=>`<div class="bin4" data-bin="${i}">${choice('bin',i,title,false,'binhead')}
+ ${r.rows.map(([text],k)=>s.marks[k]===i?choice('back4',k,markWord(text)+' ×',false,'word4'):'').join('')}</div>`).join('')}</div>`;
+ switch(m){
+ case 'pulse':
+  el.innerHTML=`<div class="wave4">${Array.from({length:10},(_,i)=>`<i class="${g.log[i]?.ok?'lit4':g.log[i]?'dim4':''}" style="--h:${[21,34,48,27,51,40,62,36,27,19][i]}px;--n:${i}"></i>`).join('')}</div>${how('Нажми на ударную гласную')}
+   <div class="voice4" style="--letters:${r.word.length}">${[...r.word.toLowerCase()].map((c,i)=>letterVowel.test(c)?choice('vowel',i,c,false,'',`aria-label="${c}, буква ${i+1}"`):`<span>${c}</span>`).join('')}</div>`;
+  break;
+ case 'shelves':
+  el.innerHTML=how('Выбери слово, затем полку для выделенной гласной')+sorter()+confirm4(allMarked(r.rows,s));
+  bindBins(el);break;
+ case 'drift':
+  el.innerHTML=`${how('Смахни карточку или нажми на нужную полосу')}
+   <div class="road4">${stageArt(g.m)}<div class="slide4">${esc(masked(r.row[0],r.key)).replace('…','<i>…</i>')}</div></div>
+   ${choose4('lane',['← '+r.labels[0],r.labels[1]+' →'],s.side,'drive4')}`;
+  bindSwipe($('.slide4'));break;
+ case 'odd':
+  el.innerHTML=how(`Найди кристалл с другим написанием. Варианты — ${r.labels.map(v=>v.length>3?v.toLowerCase():v).join(' или ')}`)+`<div class="gems4">${r.rows.map(([word],i)=>choice('gem',i,`<i></i><span>${esc(masked(word,r.key))}</span>`,s.pick===i)).join('')}</div>`+
+  (s.pick===null?'<p class="notice4">Сначала выбери один кристалл</p>':`<p class="notice4">Что подходит к выбранному слову?</p>${choose4('odd',r.labels,s.side)}`);
+  break;
+ case 'five':
+  el.innerHTML=how('Выбери строку с ошибкой и исправь выделенное слово')+`<div class="five4">${faces()}</div>
+   <form id="correct4" autocomplete="off"><label for="newword">Правильная форма</label><div><input type="text" autocapitalize="off" spellcheck="false" autocorrect="off" placeholder="Одно слово" maxlength="46" id="newword" value="${esc(s.text||'')}">${confirm4(s.pick!==null&&!!s.text?.trim())}</div></form>`;
+  $('#newword').oninput=e=>{s.text=e.target.value;$('[data-arc=confirm]').disabled=s.pick===null||!s.text.trim()};
+  $('#correct4').onsubmit=e=>{e.preventDefault();if(!g.locked&&!$('[data-arc=confirm]').disabled)act4('confirm')};
+  break;
+ case 'press':
+  el.innerHTML=how('Выбери печать и проставь её на подходящих карточках')+choose4('seal',['✓ Норма','× Ошибка'],s.pick,'seals4')+
+  `<div class="paper4">${r.rows.map((item,i)=>choice('stamp',i,`<span>${markWord(correction(item,r.bad[i]))}</span><i>${['Норма','Ошибка'][s.marks[i]]||'···'}</i>`,false,'seal'+(s.marks[i]??'X'))).join('')}</div>`+confirm4(allMarked(r.rows,s),'Проверить лист');
+  break;
+ case 'comma':
+  el.innerHTML=how('Нажми на слово, после которого нужна запятая')+
+   `<div class="sentence4">${r.words.map((w,i)=>i<r.words.length-1?choice('comma',i,esc(w)+'<i></i>',s.chosen.has(i)):esc(w)).join(' ')}</div>
+    <div class="line4"><span>Запятых поставлено <b>${s.chosen.size}</b></span>${confirm4()}</div>`;
+  break;
+ case 'pairs':
+  el.innerHTML=how(g.t.n===4?'Соедини слово с номером ударного слога':'Соедини приём слева с примером справа')+
+  `<div class="bridge4"><div>${r.rows.map(([term],i)=>choice('left',i,`<span>${esc(term)}</span><b>${compact(i)}</b>`,s.pick===i,s.marks[i]!=null?'paired4 link'+i:'')).join('')}</div>
+  <svg aria-hidden="true"></svg><div>${s.order.map(i=>{const j=s.marks.indexOf(i);return choice('right',i,`<b>${j===-1?'·':compact(j)}</b><span>${markWord(r.rows[i][1])}</span>`,false,j===-1?'':'paired4 link'+j)}).join('')}</div></div>
+  ${confirm4(allMarked(r.rows,s),'Сверить пары')}`;drawLinks();break;
+ case 'memo':
+  el.innerHTML=how('Открой термин и соответствующий ему пример')+
+  `<div class="mem4">${s.deck.map((v,i)=>{
+   const found=s.won.has(v%3),open=found||s.open.includes(i);
+   return choice('flip',i,open?`<span>${markWord(r.rows[v%3][v<3?0:1])}</span>`:`${icon('star',28)}<small>${i+1}</small>`,open,found?'revealed4':open?'flipped4':'hidden4',open?'disabled':`aria-label="Открыть карту ${i+1}"`)
+  }).join('')}</div><div class="memline4">${s.open.length===2?cmd('hide4','Не пара · Закрыть карты'):s.hint?esc(s.hint):`Собрано ${s.won.size} из 3`}</div>`;
+  break;
+ case 'vault':{
+  const i=s.index,q=r.rows[i];
+  el.innerHTML=`<div class="lock4">${stageArt(g.m)}<div>${r.rows.map((_,j)=>choice('dial',j,s.marks[j]==null?'·':s.marks[j]+1,j===i,s.fixed?.includes(j)?'fixed4':'',`aria-label="Замок ${j+1}"`)).join('')}</div></div>
+  ${how((s.pass?'Последняя попытка. Зелёные замки открыты. ':'')+'Замок '+(i+1)+' из 3')}
+  <h3>${esc(q[0])}</h3>${answers4(q,r.opts[i],s.marks[i])}
+  <div class="line4">${cmd('other','К другому замку',false,'soft')}${confirm4(allMarked(r.rows,s),'Открыть сейф')}</div>`;
+  if(s.fixed?.includes(i))el.querySelectorAll('[data-arc=option]').forEach(b=>b.disabled=true);
+  break}
+ case 'tower':
+  el.innerHTML=`<div class="summit4">${stageArt(g.m)}<div class="blocks4" aria-hidden="true">${Array.from({length:g.secured+g.loose},(_,i)=>`<i class="${i<g.secured?'solid':''}"></i>`).join('')}</div></div>
+  <div class="meters4"><span>Закреплено <b>${g.secured}</b></span><span>Под риском <b>${g.loose}</b></span><span>Ход <b>+${g.mult}</b></span></div>
+  <h3>${esc(r.q[0])}</h3>${answers4(r.q,r.opts,s.pick)}`;
+  break
+ }
+}
+function drawLinks(){
+ const board=$('.bridge4');if(!board)return;
+ const root=board.getBoundingClientRect(),svg=board.querySelector('svg');
+ svg.innerHTML=game.state.marks.map((to,from)=>{
+  if(to==null)return '';
+  const a=$(`[data-arc=left][data-k="${from}"]`).getBoundingClientRect(),b=$(`[data-arc=right][data-k="${to}"]`).getBoundingClientRect();
+  const x=a.right-root.left,y=a.top+a.height/2-root.top,z=b.left-root.left,h=b.top+b.height/2-root.top,mid=(x+z)/2;
+  return `<path class="link${from}" d="M${x} ${y} C${mid} ${y},${mid} ${h},${z} ${h}"/>`
+ }).join('')
+}
+addEventListener('resize',drawLinks);
+document.fonts.ready.then(drawLinks);
+function bindSwipe(card){
+ let x;
+ card.onpointerdown=e=>{if(!game?.locked){x=e.clientX;card.setPointerCapture(e.pointerId)}};
+ card.onpointermove=e=>{if(x==null)return;const dx=Math.max(-105,Math.min(105,e.clientX-x));card.style.transform=`translateX(${dx}px) rotate(${dx/10}deg)`;card.dataset.turn=dx>32?'right':dx<-32?'left':''};
+ card.onpointercancel=()=>{x=null;card.style.transform='';card.dataset.turn=''};
+ card.onpointerup=e=>{if(x==null)return;const d=e.clientX-x;card.onpointercancel();if(Math.abs(d)>40)act4('lane',Number(d>0))}
+}
+function bindBins(el){
+ let drag;
+ el.querySelectorAll('.word4[data-arc=grab]').forEach(b=>{
+  b.ondragstart=e=>{drag=+b.dataset.k;e.dataTransfer.setData('text/plain',String(drag))};
+  b.ondragend=()=>{drag=null};
+ });
+ el.querySelectorAll('[data-bin]').forEach(bin=>{
+  bin.ondragover=e=>{if(drag!=null)e.preventDefault()};
+  bin.ondrop=e=>{e.preventDefault();if(drag!=null&&!game.locked){game.state.pick=drag;act4('bin',+bin.dataset.bin)}};
+  bin.onclick=e=>{if(!e.target.closest('button'))act4('bin',+bin.dataset.bin)}
+ })
+}
+
+
+
+
+function act4(action,k){
+ const g=game;if(!g?.arcade)return;
+ const r=g.round,s=g.state,m=g.m.id;
+ if(action==='review4'&&g.stage==='result'){launch(g.t,g.m,[...g.miss]);return}
+ if(action==='again4'&&g.stage==='result'){launch(g.t,g.m);return}
+ if(g.stage!=='playing')return;
+ if(g.locked){
+  if(['proceed','secure','risk'].includes(action)){
+   if(action==='secure'){g.secured+=g.loose;g.loose=0;g.mult=1}
+   if(action==='risk')g.mult=Math.min(g.mult+1,4);
+   g.index++;beginRound()
+  }
+  return
+ }
+ const paint=(name,i,ok)=>{const b=$(`[data-arc="${name}"][data-k="${i}"]`);if(b)b.classList.add(ok?'correct':'wrong')};
+ switch(action){
+ case 'vowel':
+  paint(action,k,k===r.answer);paint(action,r.answer,true);
+  $('.wave4').children[g.index].classList.add(k===r.answer?'lit4':'dim4');
+  complete([row4(k===r.answer,r.word.toLowerCase(),r.word,r.why)]);return;
+ case 'grab':case 'seal':case 'gem':case 'row':case 'left':s.pick=k;break;
+ case 'bin':if(s.pick==null)return;s.marks[s.pick]=k;s.pick=r.rows.findIndex((_,i)=>s.marks[i]==null);if(s.pick<0)s.pick=null;break;
+ case 'back4':s.marks[k]=null;s.pick=k;break;
+ case 'stamp':s.marks[k]=s.pick;break;
+ case 'lane':{
+  const [text,id,why]=r.row,ok=id===k;paint('lane',k,ok);paint('lane',id,true);
+  $('.slide4').classList.add(k?'sentright':'sentleft');$('.slide4').innerHTML=markWord(text);
+  complete([row4(ok,masked(text,r.key),cleanWord(text),why)]);return}
+ case 'odd':{
+  const [text,id,why]=r.rows[r.answer];
+  paint('gem',s.pick,s.pick===r.answer);paint('gem',r.answer,true);paint('odd',k,k===id);paint('odd',id,true);
+  complete([row4(s.pick===r.answer&&k===id,r.rows.map(v=>masked(v[0],r.key)).join(' · '),`${cleanWord(text)} — ${r.labels[id]}`,why+' Остальные примеры — '+r.rows.filter(x=>x[1]!==r.out).map(x=>cleanWord(x[0])).join(', ')+'.')]);return}
+ case 'comma':{
+  if(s.chosen.has(k))s.chosen.delete(k);else s.chosen.add(k);
+  $(`[data-arc=comma][data-k="${k}"]`).setAttribute('aria-pressed',String(s.chosen.has(k)));
+  $('.line4 b').textContent=s.chosen.size;return}
+ case 'right':{
+  if(s.pick==null){toast('Сначала выбери карточку слева');return}
+  const prev=s.marks.indexOf(k);if(prev!==-1)s.marks[prev]=null;
+  s.marks[s.pick]=k;s.pick=null;break}
+ case 'flip':{
+  if(s.open.length===2||s.open.includes(k)||s.won.has(s.deck[k]%3))return;
+  s.open.push(k);s.hint='';
+  if(s.open.length===2){
+   g.tries++;const [a,b]=s.open.map(i=>s.deck[i]%3);
+   if(a===b){s.won.add(a);s.open=[];s.hint=r.rows[a][2]}
+   else{s.wrong.add(a);s.wrong.add(b)}
+  }
+  renderBoard();
+  if(s.won.size===3)complete(r.rows.map(([term,text,why],i)=>row4(!s.wrong.has(i),cleanWord(text),term+' — '+cleanWord(text),why)));
+  return}
+ case 'hide4':s.open=[];break;
+ case 'dial':s.index=k;break;
+ case 'other':s.index=(s.index+1)%3;break;
+ case 'option':{
+  if(m==='vault'){
+   if(s.fixed?.includes(s.index))return;
+   s.marks[s.index]=k;
+   const next=r.rows.findIndex((_,i)=>s.marks[i]==null);if(next>=0)s.index=next;break
+  }
+  const ok=r.opts[k]===1,prior=g.loose;
+  if(ok)g.loose+=g.mult;else{g.loose=0;g.mult=1}
+  s.pick=k;renderBoard();paint('option',k,ok);paint('option',r.opts.indexOf(1),true);
+  const again=ok&&g.index<g.rounds.length-1;
+  const note=ok?`+${g.mult} ${count(g.mult,['этаж','этажа','этажей']).split(' ')[1]}. `:prior?`Потеряно этажей — ${prior}. `:'';
+  complete([row4(ok,r.q[0],r.q[1],note+r.q[3])],again?cmd('secure','Закрепить '+g.loose,false,'soft')+cmd('risk','Рискнуть · +'+Math.min(4,g.mult+1)):'');return}
+ case 'confirm':check4();return;
+ default:return
+ }
+ renderBoard();
+ if(action==='row')$('#newword').focus();
+ if(m==='vault'&&$('#board4').getBoundingClientRect().top<0)$('#board4').scrollIntoView({block:'start'})
+}
+function check4(){
+ const g=game,s=g.state,r=g.round,m=g.m.id;
+ if(m==='five'){
+  const [original,fix,why]=r.rows[r.answer],ok=r.answer===s.pick&&eqWord(s.text)===eqWord(fix);
+  const list=document.querySelectorAll('[data-arc=row]');
+  list[r.answer].classList.add('correct');if(s.pick!==r.answer)list[s.pick].classList.add('wrong');
+  $('#newword').classList.add(ok?'valid4':'invalid4');
+  const selected=r.rows[s.pick];
+  const extra=s.pick===r.answer?'':`«${cleanWord(correction(selected,false))}» — верная форма. `;
+  complete([row4(ok,cleanWord(original),`${cleanWord(original)} → ${cleanWord(correction(r.rows[r.answer],false))}`,extra+why)]);return
+ }
+ if(m==='comma'){
+  const correct=new Set(r.places);let extra=0,missing=0;
+  document.querySelectorAll('[data-arc=comma]').forEach((el,i)=>{
+   const has=s.chosen.has(i),need=correct.has(i);
+   if(has&&!need){el.classList.add('superfluous');extra++}
+   if(need&&!has){el.classList.add('missing');missing++}
+   if(need&&has)el.classList.add('placed');
+  });
+  const answer=r.words.map((w,i)=>w+(correct.has(i)?',':'')).join(' ');
+  complete([row4(!extra&&!missing,r.words.join(' '),answer,(extra?`Лишних запятых — ${extra}. `:'')+(missing?`Пропущено — ${missing}. `:'')+r.q[3])]);return
+ }
+ if(!allMarked(r.rows,s))return;
+ if(m==='shelves')complete(r.rows.map(([text,index,why],i)=>row4(index===s.marks[i],cleanWord(text),cleanWord(text)+' — '+rootNames[index].toLowerCase(),why)));
+ if(m==='press')complete(r.rows.map((row,i)=>{
+   const text=cleanWord(correction(row,r.bad[i]));return row4(s.marks[i]===r.bad[i],text,r.bad[i]?text+' → '+cleanWord(correction(row,false)):text+' — норма',row[2])
+ }));
+ if(m==='pairs')complete(r.rows.map(([a,b,why],i)=>row4(s.marks[i]===i,a,a+' — '+cleanWord(b),why)));
+ if(m==='vault'){
+  const passed=r.rows.map((q,i)=>r.opts[i][s.marks[i]]===1);
+  if(!s.pass){
+   s.first=passed;s.fixed=[0,1,2].filter(i=>passed[i]);
+   if(!passed.every(Boolean)){s.pass=1;s.index=passed.indexOf(false);renderBoard();$('#board4').scrollIntoView({block:'start'});return}
+  }
+  const success=passed.every(Boolean);if(success)g.tries++;
+  const code=r.opts.map(arr=>arr.indexOf(1)+1).join('');
+  $('.lock4').innerHTML=stageArt(g.m)+`<strong>${success?'Сейф открыт':'Код'} · ${code}</strong>`;
+  complete(r.rows.map((q,i)=>row4(s.first[i],q[0],(i+1)+'. '+q[1],q[3])));
+ }
+}
+document.addEventListener('keydown',e=>{
+ if(!game?.arcade||dialog.open||e.repeat||e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,textarea,select')||game.stage!=='playing')return;
+ const g=game;
+ if(g.locked){if(e.key==='Enter'&&$('[data-arc=proceed]')&&!e.target.closest('a,button')){e.preventDefault();act4('proceed')}return}
+ if(g.m.id==='drift'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();act4('lane',Number(e.key==='ArrowRight'))}
+ if(['vault','tower'].includes(g.m.id)&&/^[123]$/.test(e.key)){e.preventDefault();act4('option',Number(e.key)-1)}
+})
+
 
 
 route();
