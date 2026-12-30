@@ -8,7 +8,7 @@ body[data-revizor] header{background:#fff;border-bottom:1px solid #eae6f6}
 .rvHead,.rvBrand,.rvHead nav,footer.rvWidth{display:flex;align-items:center;gap:24px}
 .rvHead{min-height:83px;justify-content:space-between}
 .rvBrand{gap:9px;font-weight:840;font-size:29px;letter-spacing:-.05em}
-.rvHead nav{font-size:16px;color:#55506b;font-weight:560}
+.rvHead nav{font-size:15px;color:#55506b;font-weight:560;gap:20px;white-space:nowrap}.rvHead nav a{padding-block:8px}
 .rvHead nav a:hover,footer.rvWidth a:hover{color:#5c32df}
 .rvHead nav a:last-child{color:#5832d6;background:#f0ecff;border-radius:10px;padding:6px 9px;font-size:14px}
 .rvHead .rvTutor{color:#0969a3;background:#e5f5ff;padding:12px 17px;border-radius:13px;font-size:15px}
@@ -17,10 +17,13 @@ body[data-revizor] .tgWrap{font-family:Rubik,system-ui,sans-serif}
 footer.rvWidth{border-top:1px solid #e0ddef;justify-content:space-between;flex-wrap:wrap;padding-block:25px 44px;font-size:14px;color:#544e6a}
 footer.rvWidth p{margin:4px 0}
 footer.rvWidth a{color:#5530d6}
-@media(max-width:970px){.rvHead{gap:12px;flex-wrap:wrap;padding:14px 0}.rvHead nav{gap:14px;font-size:14px}.rvHead .rvTutor{font-size:14px}}
-@media(max-width:850px){.rvHead nav{order:4;justify-content:space-between;width:100%;flex-wrap:wrap;gap:6px 14px}.rvBrand{font-size:24px}.rvBrand img{width:39px;height:39px}.rvHead .rvTutor{font-size:13px;padding:9px 11px}.rvHead{gap:10px}.rvWidth{width:92%}main.rvWidth{padding-top:15px}}
-@media(max-width:550px){.rvHead nav{font-size:13px}.rvHead nav a:last-child{font-size:12px}.rvHead .rvTutor{max-width:115px;font-size:12px;padding:6px 11px;line-height:1.18}.rvHead nav a:first-child{display:none}}
+@media(max-width:1180px){.rvHead{gap:14px}.rvHead nav{gap:14px;font-size:14px}.rvBrand{font-size:25px}.rvHead .rvTutor{font-size:14px;padding-inline:12px}}
+@media(max-width:1050px){.rvHead{gap:12px;flex-wrap:wrap;padding:14px 0}.rvHead nav{gap:14px;font-size:14px}.rvHead nav{order:4;justify-content:space-between;width:100%;flex-wrap:wrap;gap:6px 14px}.rvBrand{font-size:24px}.rvBrand img{width:39px;height:39px}.rvHead .rvTutor{font-size:13px;padding:9px 11px}.rvHead{gap:10px}.rvWidth{width:92%}main.rvWidth{padding-top:15px}}
+@media(max-width:665px){.rvHead nav{display:grid;grid-template-columns:auto auto auto;gap:0 8px;font-size:13px;align-items:center;justify-content:space-between}.rvHead nav a{padding-block:9px}.rvHead nav a:last-child{justify-self:end}.rvHead nav a:last-child{font-size:12px}.rvHead .rvTutor{max-width:115px;font-size:12px;padding:6px 11px;line-height:1.18}.rvHead{gap:8px;padding-bottom:8px}footer.rvWidth{gap:15px}}
+@media(max-width:365px){.rvHead nav{font-size:12px}.rvHead nav a:last-child{font-size:11px}.rvHead .rvTutor{max-width:101px;font-size:11px;padding-inline:8px}}
 
+@container catalog (max-width:336px){body[data-revizor] .tgWrap .tgSubjects .tgSubject{font-size:13px;padding-inline:9px;letter-spacing:-.01em}}
+@container catalog (min-width:871px) and (max-width:1050px){body[data-revizor] .tgWrap .tgSubjects .tgSubject{font-size:15px;padding-inline:10px;gap:8px}}
 
 /* School games. All components are scoped, including in the host theme chooser. */
 .tgWrap,.tgDialog{--ink-g:#211c40;--muted-g:#615c79;--line-g:#e0ddef;--brand-g:#5832d6;--soft-g:#f1edff;--sun-g:#ffdf56;--good-g:#076749;--card-g:#fff;--bg-g:#f8f7fd;min-width:0;text-align:left;color:var(--ink-g);font:500 16px/1.46 'Golos Text',Rubik,system-ui,sans-serif;overflow-wrap:anywhere;letter-spacing:normal;color-scheme:light}

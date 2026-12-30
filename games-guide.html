@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="pad.svg">
+<title>Игры школы · Правила, доступ и награды</title>
+<style>
+@font-face{font-family:Rubik;src:url(assets/latin.woff2) format('woff2');font-weight:300 900}
+@font-face{font-family:Rubik;src:url(assets/ru.woff2) format('woff2');font-weight:300 900}
+*{box-sizing:border-box}
+body{font:450 16px/1.55 Rubik,Arial,sans-serif;color:#261d49;background:#f7f7fd;margin:0}
+main{max-width:1090px;margin:auto;padding:28px 24px 60px}
+header{border-radius:28px;padding:36px;position:relative;isolation:isolate;background:linear-gradient(120deg,#5022cf,#8051fc);color:white;overflow:hidden}
+header img{position:absolute;bottom:-13%;right:-1%;width:34%;z-index:-1}
+header p{max-width:66%;font-size:17px}
+h1,h2,h3,b,strong,summary{line-height:1.18}
+h1,h2,h3{font-weight:760;letter-spacing:-.03em}
+h1{margin:14px 0;font-size:clamp(33px,5vw,59px);max-width:71%}
+h1 span{color:#ffe360}
+h2{font-size:clamp(23px,3vw,31px);margin:0 0 16px}
+h3{margin:20px 0 8px;font-size:20px}
+a{color:#5330c8;text-underline-offset:3px}
+p{margin:7px 0}
+header nav,.tabs,.inline{display:flex;gap:8px;flex-wrap:wrap}
+header nav{margin-top:22px;max-width:71%}
+header nav a,.tabs a,.inline a,button{border:1px solid #dad5ef;border-radius:12px;font:620 15px/1.3 Rubik,sans-serif;text-decoration:none;padding:11px 14px;background:white;color:#251850;cursor:pointer}
+header nav a:first-child{background:#ffdf56;border-color:#ffdf56}
+.tabs{margin:17px 0}
+.tabs a:hover,.inline a:hover,button:hover,header nav a:hover{border-color:#5432c7;background:#e6dcff}
+:focus-visible{outline:3px solid #3a9ffc;outline-offset:3px}
+section{padding:26px 30px;border-radius:21px;margin:16px 0;background:white;border:1px solid #e0dff0;scroll-margin-top:14px}
+li{margin:9px 0;padding-left:4px}
+li::marker{color:#6035dc;font-weight:700}
+ol,ul{padding-left:23px;margin:12px 0}
+td,th{padding:12px 10px;border-bottom:1px solid #ebe7fa;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{color:#5934c5;background:#f3efff}
+table{width:100%;border-collapse:collapse;font-size:15px}
+.notice{border-radius:15px;padding:14px 18px;background:#fff6c7;margin:15px 0}
+.inline{margin-top:12px}
+.calc{padding:20px;border-radius:18px;background:#f1ecff}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input,select{font:inherit;padding:9px 11px;background:white;color:#271f4a;border:1px solid #cbc4e8;border-radius:11px;max-width:100%;width:100%;margin:5px 0;min-width:0}
+label{font-size:14px;font-weight:600;min-width:0}
+output{display:block;font-weight:680;font-size:21px;margin-top:16px}
+small{font-size:14px;color:#595373}
+.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));margin:16px 0;gap:4px}
+.scale div{background:#f4f1fc;border-radius:11px;display:grid;text-align:center;padding:8px 1px;gap:3px}
+.scale strong{font-size:20px}
+.scale .current{background:#ffe27b}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:9px;margin-top:14px}
+details{padding:12px 15px;border:1px solid #e0dcee;border-radius:14px;break-inside:avoid}
+summary{display:flex;align-items:center;gap:10px;cursor:pointer}
+summary:after{content:'+';margin-left:auto;color:#6233ce;font-weight:700;font-size:24px}
+details[open] summary:after{content:'−'}
+details[open]{background:#f8f6ff;border-color:#b6a3f5}
+summary svg{width:38px;flex-shrink:0}
+summary::-webkit-details-marker{display:none}
+.mode p{font-size:15px;margin-top:12px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.controls input{flex:1 1 255px}
+.linkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.linkgrid div{background:#f5f2ff;border-radius:15px;padding:16px}
+.linkgrid a{display:block;margin:6px 0}
+@media(max-width:780px){main{padding:14px 10px 32px}section,header{padding:19px 16px}h1{font-size:36px}header img{bottom:0;width:37%}header p{max-width:95%}header nav{max-width:69%}.scale{grid-template-columns:repeat(6,minmax(0,1fr))}.modes{grid-template-columns:1fr}td,th{padding:7px 5px;font-size:13.5px}.calc{padding:14px}}
+@media(max-width:540px){body{font-size:15px}header img{width:39%;right:0}header p{font-size:15px}h1{max-width:100%;font-size:32px}header nav a{font-size:13px;padding:10px 9px}.fields,.linkgrid{grid-template-columns:1fr}.tabs a,.inline a{padding:9px 10px;font-size:14px}td,th{font-size:13px}summary svg{width:30px}details{padding:10px}}
+@media print{body{background:white;color:#111;font-size:11pt}main,section,header{padding:0;border:0}header{background:none;color:black}header img,nav,.inline,.tabs,.controls,.calc,summary:after{display:none}h1 span{color:#222}h1{font-size:24pt}h2,h3{break-after:avoid}li,p,tr,.mode{break-inside:avoid}.modes{display:block}details{margin:8px 0}}
+.sample{margin:18px 0;max-width:100%;background:#fff}
+.sample summary{color:#4b28b1;font-weight:650}
+.sample p{font-size:15px}
+.sample figure{margin:14px 0 0;min-width:0}
+.sample img{max-width:100%;display:block;border-radius:15px;border:1px solid #e1dced;margin:auto}
+.sample figcaption{margin-top:8px;font-size:14px;color:#514666;text-align:center}
+.sample .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:675px){.sample .pair{grid-template-columns:1fr}}
+@media print{.sample{display:none}}
+</style></head><body>
+<main><header><b>Ревизор · Школьные игры</b><h1>Выбрать игру<br><span>и получить награду</span></h1>
+<p>Восемь предметов. Всего тем с учётом классов и экзаменов — 7 766. В каждой теме 30 игр. В каждом раунде 10 вопросов.</p>
+<nav><a href="https://school.tokacrm.ru/#games">Новая школа ↗</a><a href="https://linguatoria.ru/#games">Лингватория ↗</a><a href="index.html#home">Каталог ↗</a></nav>
+<img alt="" src="assets/cat.webp"></header>
+<nav class="tabs" aria-label="Разделы"><a href="#pupil">Ученику</a><a href="#round">Монеты</a><a href="coverage.html">Карта тем</a><a href="#how">Правила 30 игр</a><a href="#jump">Быстрые ссылки</a></nav>
+<section id="pupil"><h2>Как начать играть</h2>
+<ol><li>Зайди в свою школу под учётной записью ученика. Открой <b>Игры → Каталог</b>. В публичной витрине можно выбрать тему и перейти в школу. Раунды запускаются в кабинете.</li>
+<li>Выбери предмет и класс, ОГЭ или ЕГЭ. Можно ввести название или код темы в поиск. Открой тему и выбери одну из 30 игр. Правила видны до открытия.</li>
+<li>Для первой игры нажми <b>Выбрать бесплатно навсегда</b> и подтверди выбор. Он даётся один раз на школьный аккаунт, на любую тему. Урок, ДЗ и подарок школы его сохраняют.</li>
+<li>Нажми <b>Начать раунд</b>. Выбери ответ. После каждого вопроса появится разбор. В играх с полем используй полученные ходы. В конце раунда открой итоги. Через «Мои игры» удобно возвращаться к открытым играм.</li></ol>
+<p class="notice"><b>Доступ покупается для одной игры.</b> Например, «Сапёр» и «Лабиринт» в арифметической прогрессии открываются отдельно. Смена сложности английского внутри одной игры сохраняет доступ и оставшееся время.</p>
+<h3>Сколько стоит доступ</h3>
+<table><thead><tr><th>Способ</th><th>Цена по умолчанию</th><th>Срок</th></tr></thead><tbody>
+<tr><td>Первый выбор</td><td>Бесплатно</td><td>Навсегда</td></tr>
+<tr><td>Покупка</td><td>1 000 монет или 1 звезда</td><td>Навсегда</td></tr>
+<tr><td>Аренда</td><td>150 монет</td><td>7 суток с покупки</td></tr>
+<tr><td>Игра на уроке</td><td>Бесплатно</td><td>Во время занятия</td></tr>
+<tr><td>Игра на дом</td><td>Бесплатно</td><td>До дедлайна</td></tr>
+<tr><td>Подарок администрации</td><td>Бесплатно</td><td>Выбранная игра навсегда</td></tr></tbody></table>
+<p>Покупки, аренда и обмен звезды открываются после прохождения темы или разрешения сотрудника. Найди их через фильтр «Можно купить». Актуальная цена указана в карточке игры. Если срок задания истёк, личная покупка, аренда и действующие подарки сохраняются.</p>
+<h3>Как сдать игру на дом</h3>
+<p>В разделе «Игры по домашнему заданию» пройди по раунду в каждой игре из списка. До срока сдачи нажми «Сдать результат». Если учитель вернёт задание на доработку, пройди по новому раунду в каждой игре и сдай заново. Срок истёк — попроси преподавателя продлить его. Покупка или аренда игры не продлевает срок задания.</p>
+<h3>Английский от A1 до B2</h3>
+<p>Используй фильтры «Грамматика», «Лексика», «Аудирование», «Экзаменационные задания». Одна тема может входить в несколько направлений. Кнопка «200 дополнительных» ограничивает поиск новой подборкой. В карточке темы можно выбрать уровень или смешанные вопросы.</p>
+<p>Для аудирования выбери «На слух» и нажми «Слушать». Запись можно повторить или замедлить. Текст доступен после ответа. Для отдельной тренировки чтения выбери «С текстом».</p>
+
+<h3>Домашняя игра</h3><p>Открой игру из задания. В каждой указанной игре пройди один полный раунд до дедлайна. Когда у всех игр будет 10 из 10 ответов, нажми <b>Сдать результат</b>. Достаточно ответить на все вопросы. Количество правильных влияет на награду. Учитель отдельно принимает домашнее задание.</p>
+</section>
+<section id="round"><h2>Как начисляются монеты</h2>
+<p>За раунд монеты начисляются один раз после десятого ответа. На поле можно выигрывать ходы и очки. Базовую награду определяет количество правильных ответов. Руководитель и администратор могут менять суммы. Исходная шкала показана ниже.</p>
+<div class="scale" aria-label="Базовые выплаты по проценту правильных ответов"></div>
+<div class="calc"><h3>Попробуй рассчитать свой результат</h3>
+<p>Пример расчёта по исходной шкале. Настройки школы и баланс от него не меняются.</p>
+<div class="fields">
+<label>Верных из десяти<select id="hits"></select></label>
+<label>Множитель<select id="boost"><option value="1">Без акции</option><option value="2">×2</option><option value="3">×3</option></select></label>
+<label>Остаток базовых монет в сеансе<input id="room" type="number" value="50" min="0" max="50" step="1"></label>
+<label>Ставка сеанса в процентах<input id="rate" type="number" value="100" min="0.01" max="100" step="0.01"></label>
+</div><output aria-live="polite" id="pay"></output><p id="logic"></p><small>Пример начинается без остатка от предыдущих раундов. В течение игрового дня дробные части складываются. Баланс пополняется целыми монетами.</small></div>
+<h3>Когда обновляется время</h3><ul>
+<li>В одну игру можно играть до <b>30 минут в день</b>. Затем переходи в другую открытую игру. Игровые сутки начинаются в 18:00 по Москве. Общего ограничения по умолчанию нет.</li>
+<li>Для начислений время во всех играх суммируется. За каждые 30 минут даётся до 50 базовых монет. Если лимит выбран, до следующего сеанса за раунд начислится 0. Остаток виден над вопросом.</li>
+<li>В следующем сеансе лимит снова 50. Ставка снижается на 5–10% от предыдущей. Чем больше правильных ответов, тем больше снижение. В начале новых игровых суток ставка снова 100%.</li>
+<li>Акция применяется при получении десятого ответа сервером. Из нескольких множителей действует наибольший. Например, общая акция ×2 и ×3 для игры дают ×3.</li></ul>
+<h3>Уроки, звёзды и подарки</h3>
+<p>За посещение урока и принятое ДЗ начисляются монеты. За пропуск без уважительной причины и согласованный перенос по просьбе ученика монеты списываются. Баланс может уйти в минус. Если школа назначила нулевую ставку, за это действие баланс не изменится. Суммы для своего аккаунта смотри в разделе «Кошелёк и подарки → История монет».</p>
+<p>За выполненное ДЗ или работу на уроке преподаватель может подарить звёзды. <b>Одна звезда открывает одну игру навсегда.</b> Звёзды хранятся на счёте и тратятся только на игры. Подарки и цифровые значки в магазине оплачиваются только монетами. Значок можно скачать из «Моих покупок». Например, «Золотая звезда» за 50 монет — картинка для коллекции. Её покупка не добавляет звёзд на баланс. Для физического подарка после оформления согласуй получение со школой.</p>
+</section>
+<section id="how"><h2>Правила 30 игр</h2>
+<p>Выбери игру, чтобы узнать цель и порядок ходов. В каждом режиме пройди все 10 вопросов, даже если партия на поле закончилась раньше.</p>
+<div class="controls"><input id="search" type="search" aria-label="Название игры" placeholder="Найти игру по названию"><button type="button" id="open">Раскрыть все</button></div>
+<div class="modes"><details class="mode" id="mode-life"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M24 40L7 22C0 5 17 2 24 13C31 2 48 5 41 22Z" fill="#ff7198" stroke="#291d51" stroke-width="3" class=""/></svg><b>Три жизни</b></summary><p><strong>Сохрани три сердца до финиша.</strong></p><p>Ошибка забирает сердце. Три верных ответа подряд возвращают одно из трёх сердец. Продержись до десятого вопроса хотя бы с одним сердцем.</p></details>
+<details class="mode" id="mode-truth"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="22" cy="22" r="16" fill="#7be5b6" class=""/><path d="M12 21l8 8l15 -18" fill="none" stroke="#291d51" stroke-width="3" class=""/></svg><b>Верю или нет</b></summary><p><strong>Распознай пять ответов подряд.</strong></p><p>Проверь предложенный ответ. Если он подходит к вопросу, нажми «Верю». Иначе нажми «Не верю». Собери серию из пяти точных решений.</p></details>
+<details class="mode" id="mode-speed"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="24" cy="26" r="16" fill="#fffefa" class=""/><path d="M24 10V4m-5 0h10M24 26l9 -8M24 16v1M9 13l-3 3" fill="none" stroke="#291d51" stroke-width="3" class=""/></svg><b>Спринт</b></summary><p><strong>Успей за две минуты.</strong></p><p>У тебя 120 секунд. За каждый верный ответ получишь ещё 5 секунд. Дай хотя бы 7 правильных ответов и закончи все 10 вовремя. Таймер идёт и во время разбора. Даже если время спринта вышло, заверши раунд.</p></details>
+<details class="mode" id="mode-grid"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M18 4v40M31 4v40M4 18h40M4 31h40M6 6l8 8M14 6l-8 8" fill="none" stroke="#291d51" stroke-width="3" class=""/><circle cx="24" cy="24" r="4" fill="#ff7198" class=""/></svg><b>Крестики-нолики</b></summary><p><strong>Собери три крестика в ряд.</strong></p><p>Верный ответ даёт ход. Нажми на свободную клетку, чтобы поставить крестик. Компьютер сразу ставит нолик. Собери линию по горизонтали, вертикали или диагонали.</p></details>
+<details class="mode" id="mode-tower"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="7" y="30" width="34" height="12" rx="3" fill="#63cdfd" class=""/><rect x="11" y="18" width="26" height="12" rx="3" fill="#ffda54" class=""/><rect x="15" y="6" width="18" height="12" rx="3" fill="#ff7198" class=""/></svg><b>Башня знаний</b></summary><p><strong>Построй башню из пяти этажей.</strong></p><p>Верный ответ поднимает башню на один этаж. При ошибке верхний этаж исчезает. Построй пять этажей и водрузи флаг до конца раунда.</p></details>
+<details class="mode" id="mode-safe"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="5" y="5" width="38" height="38" rx="6" fill="#63cdfd" class=""/><circle cx="24" cy="24" r="12" fill="#fffefa" class=""/><path d="M24 12v5M12 24h5m14 0h5M24 31v5" fill="none" stroke="#291d51" stroke-width="3" class=""/></svg><b>Код сейфа</b></summary><p><strong>Запомни четыре цифры и открой замок.</strong></p><p>За первые четыре верных ответа запоминай по одной цифре слева направо. Цифра видна до следующего вопроса. После четвёртой нажми «Ввести код» и набери комбинацию. Две попытки.</p></details>
+<details class="mode" id="mode-practice"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="8" y="4" width="32" height="40" rx="6" fill="#fffefa" class=""/><path d="M14 14h18M14 22h15M16 31l5 5l11 -10" fill="none" stroke="#291d51" stroke-width="3" class=""/></svg><b>Точный счёт</b></summary><p><strong>Оцени уверенность в своих знаниях.</strong></p><p>Перед ответом выбери «Уверен» или «Сомневаюсь». За точный уверенный ответ получишь 2 очка, за ошибку потеряешь 1. Если сомневаешься, верный ответ даст 1 очко без риска. Цель — 12 очков. Монеты зависят только от верных ответов.</p></details>
+<details class="mode" id="mode-fleet"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M4 18Q24 -4 44 18V40H4Z" fill="#ffda54" stroke="#291d51" stroke-width="3" class=""/><path d="M4 22h40M13 13v27M35 13v27" fill="none" stroke="#291d51" stroke-width="3" class=""/><rect x="20" y="18" width="8" height="12" rx="2" fill="#fffefa" class=""/></svg><b>Карта сокровищ</b></summary><p><strong>Отыщи сундук по подсказкам о расстоянии.</strong></p><p>За верный ответ открой одну клетку. Число в ней показывает расстояние до сундука по горизонтали и вертикали вместе. Сравни подсказки из разных мест.</p></details>
+<details class="mode" id="mode-four"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="13" cy="13" r="9" fill="#ff7198" class=""/><circle cx="35" cy="13" r="9" fill="#ff7198" class=""/><circle cx="13" cy="35" r="9" fill="#63cdfd" class=""/><circle cx="35" cy="35" r="9" fill="#ff7198" class=""/></svg><b>Три фишки</b></summary><p><strong>Поставь три фишки в ряд раньше соперника.</strong></p><p>Верный ответ даёт один бросок. Нажми на столбец, и твоя светлая фишка упадёт в нём вниз. Компьютер ответит тёмной фишкой. Соедини три своих по горизонтали, вертикали или диагонали.</p></details>
+<details class="mode" id="mode-maze"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 25V5H43V43H5V33H23V16H13M33 24H43M33 33v10" fill="none" stroke="#291d51" stroke-width="3" class=""/></svg><b>Лабиринт</b></summary><p><strong>Проведи фигурку через лабиринт к арке.</strong></p><p>Верный ответ даёт два шага. Нажми соседнюю открытую клетку, чтобы перейти на неё. К арке в правом нижнем углу всегда есть путь.</p></details>
+<details class="mode" id="mode-memory"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="7" y="4" width="24" height="32" rx="4" fill="#fffefa" class=""/><rect x="16" y="11" width="24" height="32" rx="4" fill="#ff7198" class=""/><g class="" transform="translate(28 27) scale(0.78)"><path d="M0 -10L3 -3L10 -2L5 3L6 10L0 7L-6 10L-5 3L-10 -2L-3 -3Z" fill="#ffda54" stroke="#291d51" stroke-width="3" class=""/></g></svg><b>Найди пару</b></summary><p><strong>Вспомни расположение восьми пар.</strong></p><p>За один верный ответ можно проверить две пары. Открой две карточки подряд. Разные рисунки останутся видимыми до выбора следующей карточки. Собери восемь пар.</p></details>
+<details class="mode" id="mode-lights"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="24" cy="18" r="14" fill="#ffda54" class=""/><path d="M17 34h14m-12 6h10M21 30V19h6v11" fill="none" stroke="#291d51" stroke-width="3" class=""/></svg><b>Светлячки</b></summary><p><strong>Погаси все огоньки на поле 3 × 3.</strong></p><p>Верный ответ даёт два нажатия. При нажатии меняются выбранная лампа и её соседи по вертикали и горизонтали. Каждый выключатель достаточно использовать только один раз. Если запутаешься, нажми на подсказку.</p></details>
+<details class="mode" id="mode-puzzle"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6 7H20a6 6 0 1 1 10 0H42V21a6 6 0 1 0 0 10V42H6V29a6 6 0 1 0 0 -10Z" fill="#7be5b6" stroke="#291d51" stroke-width="3" class=""/></svg><b>Собери картинку</b></summary><p><strong>Восстанови рисунок своей темы.</strong></p><p>Верный ответ даёт один обмен. Выбери два фрагмента подряд, чтобы поменять их местами. Сравнивай с образцом сверху. Фрагменты на своих местах закрепляются.</p></details>
+<details class="mode" id="mode-mines"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M24 4v40M4 24h40M9 9l30 30M9 39L39 9" fill="none" stroke="#291d51" stroke-width="3" class=""/><circle cx="24" cy="24" r="15" fill="#8361fa" class=""/><circle cx="19" cy="18" r="4" fill="#fffefa" class=""/></svg><b>Сапёр</b></summary><p><strong>Открой все клетки без мин.</strong></p><p>За верный ответ можно открыть две клетки. Цифра показывает число мин среди восьми соседей, включая диагонали. Включи флажки, чтобы отметить подозрительные места или снять отметки без расхода хода. Открой все безопасные клетки.</p></details>
+<details class="mode" id="mode-stones"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="14" cy="32" r="10" fill="#fffefa" class=""/><circle cx="34" cy="32" r="10" fill="#63cdfd" class=""/><circle cx="24" cy="14" r="10" fill="#ffda54" class=""/></svg><b>Последний камень</b></summary><p><strong>Забери последний камень.</strong></p><p>За верный ответ получи один ход. Забери один, два или три камня, затем очередь перейдёт к сопернику. Побеждает тот, кто забрал последний камень.</p></details>
+<details class="mode" id="mode-reversi"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="17" cy="19" r="14" fill="#291d51" class=""/><circle cx="31" cy="29" r="14" fill="#fffefa" class=""/></svg><b>Переворот</b></summary><p><strong>Заверши партию с большинством светлых дисков.</strong></p><p>За верный ответ получи один ход светлыми. Окружи линию тёмных дисков двумя своими по любой прямой, включая диагональ. Окружённые диски перевернутся. При отсутствии хода очередь перейдёт к сопернику.</p></details>
+<details class="mode" id="mode-boxes"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="9" y="9" width="30" height="30" rx="1" fill="#7be5b6" class=""/><circle cx="9" cy="9" r="4" fill="#fffefa" class=""/><circle cx="39" cy="9" r="4" fill="#fffefa" class=""/><circle cx="9" cy="39" r="4" fill="#fffefa" class=""/><circle cx="39" cy="39" r="4" fill="#fffefa" class=""/></svg><b>Квадраты</b></summary><p><strong>Замкни больше квадратов, чем соперник.</strong></p><p>Верный ответ даёт один ход. Выбери промежуток между точками, чтобы провести линию. Четвёртая сторона приносит квадрат и сразу ещё один ход. Компьютер играет по тем же правилам.</p></details>
+<details class="mode" id="mode-snake"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M8 38h32V24H8V10h19" fill="none" stroke="#291d51" stroke-width="8" class=""/><circle cx="34" cy="10" r="7" fill="#7be5b6" class=""/><circle cx="36" cy="8" r="1" fill="#291d51" class=""/></svg><b>Змейка</b></summary><p><strong>Собери три яблока и сохрани хвост.</strong></p><p>Один верный ответ даёт три шага. Нажимай стрелки или соседние клетки, чтобы вести змейку к яблоку. После каждого яблока хвост вырастет. Не загоняй змейку в тупик.</p></details>
+<details class="mode" id="mode-sum"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="24" cy="24" r="20" fill="#ffda54" class=""/><text x="24" y="25" text-anchor="middle" dominant-baseline="central" stroke="none" fill="#291d51" font-size="21.0" font-weight="760" class="" >21</text></svg><b>Ровно 21</b></summary><p><strong>Собери ровно 21 из шести соседних чисел.</strong></p><p>Верный ответ даёт два шага. Начни с любого числа, затем выбирай соседей по стороне без повторов. Сумма шести чисел должна быть ровно 21. Нажми последнюю клетку ещё раз, чтобы вернуться назад.</p></details>
+<details class="mode" id="mode-master"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="15" cy="16" r="10" fill="#ff7198" class=""/><circle cx="33" cy="16" r="10" fill="#63cdfd" class=""/><circle cx="24" cy="32" r="10" fill="#ffda54" class=""/></svg><b>Цветовой шифр</b></summary><p><strong>Разгадай порядок трёх разных цветов.</strong></p><p>Верный ответ открывает одну попытку. Выбери три разные цифры в нужном порядке для автоматической проверки. Первое число подсказки показывает точные места, второе — угаданные цвета на чужих местах. Пока ряд не готов, нажми выбранную цифру ещё раз, чтобы снять её.</p></details>
+<details class="mode" id="mode-hanoi"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M24 4V43M4 43H44" fill="none" stroke="#291d51" stroke-width="3" class=""/><rect x="16" y="11" width="16" height="10" rx="4" fill="#ff7198" class=""/><rect x="11" y="21" width="26" height="10" rx="4" fill="#ffda54" class=""/><rect x="6" y="31" width="36" height="10" rx="4" fill="#63cdfd" class=""/></svg><b>Пирамида</b></summary><p><strong>Перенеси пирамиду на третью стойку.</strong></p><p>За верный ответ перенеси один верхний диск. Нажми сначала на стойку с диском, затем на свободное место или на больший диск. Всю пирамиду можно перенести за семь ходов.</p></details>
+<details class="mode" id="mode-bridge"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6 9H28V28H42V40H16V21H6Z" fill="#63cdfd" stroke="#291d51" stroke-width="3" class=""/><path d="M8 5V25M40 23V44" fill="none" stroke="#291d51" stroke-width="3" class=""/></svg><b>Трубопровод</b></summary><p><strong>Проведи воду через все девять труб.</strong></p><p>Верный ответ даёт один поворот трубы по часовой стрелке. Начни у синей стрелки слева и соедини все трубы в единый путь до жёлтой стрелки справа. Вода подсветит уже пройденный участок.</p></details>
+<details class="mode" id="mode-queens"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6 11L16 23L24 7L32 23L42 11L37 35H11Z" fill="#ffda54" stroke="#291d51" stroke-width="3" class=""/><path d="M12 41H36" fill="none" stroke="#291d51" stroke-width="3" class=""/></svg><b>Четыре ферзя</b></summary><p><strong>Поставь четырёх ферзей без взаимных атак.</strong></p><p>Верный ответ даёт одну установку ферзя. Ферзь атакует свой ряд, столбец и обе диагонали. Точки показывают занятые линии. Нажми на ферзя ещё раз, чтобы снять его без траты хода.</p></details>
+<details class="mode" id="mode-paint"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M24 3L44 24L24 45L4 24Z" fill="#ff7198" stroke="#291d51" stroke-width="3" class=""/><path d="M24 3V45L4 24Z" fill="#7be5b6" stroke="#291d51" stroke-width="3" class=""/><path d="M4 24H44" fill="none" stroke="#291d51" stroke-width="3" class=""/></svg><b>Витраж</b></summary><p><strong>Собери витраж без соседей одного цвета.</strong></p><p>Верный ответ даёт одну покраску. Выбери цвет, затем стёклышко без замка. У соседей с общей стороной цвета должны различаться, а по диагонали могут совпадать. Повторная покраска стоит ход.</p></details>
+<details class="mode" id="mode-sudoku"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="5" y="5" width="38" height="38" rx="5" fill="#fffefa" class=""/><path d="M24 5V43M5 24H43" fill="none" stroke="#291d51" stroke-width="3" class=""/><text x="14" y="14" text-anchor="middle" dominant-baseline="central" stroke="none" fill="#291d51" font-size="15.0" font-weight="760" class="" >1</text><text x="34" y="34" text-anchor="middle" dominant-baseline="central" stroke="none" fill="#291d51" font-size="15.0" font-weight="760" class="" >3</text></svg><b>Мини-судоку</b></summary><p><strong>Собери в каждой строке, столбце и блоке числа 1–4.</strong></p><p>Верный ответ даёт одну запись. Выбери цифру под полем и поставь её в светлую клетку. В строке, столбце и квадрате 2 × 2 цифры не повторяются. Своё число можно заменить за ход.</p></details>
+<details class="mode" id="mode-word"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><rect x="4" y="5" width="27" height="27" rx="5" fill="#63cdfd" class=""/><text x="17" y="18" text-anchor="middle" dominant-baseline="central" stroke="none" fill="#291d51" font-size="19.0" font-weight="760" class="" >Б</text><rect x="21" y="19" width="23" height="24" rx="5" fill="#ffda54" class=""/><text x="33" y="31" text-anchor="middle" dominant-baseline="central" stroke="none" fill="#291d51" font-size="18.0" font-weight="760" class="" >А</text></svg><b>Рассыпанные буквы</b></summary><p><strong>Верни буквы слова в правильном порядке.</strong></p><p>За верный ответ выбери две буквы по очереди. Собирай слово темы слева направо. Ошибка расходует один выбор, но буква остаётся в наборе.</p></details>
+<details class="mode" id="mode-laser"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M7 39L25 9L38 34" fill="none" stroke="#ff7198" stroke-width="5" class=""/><path d="M15 5H35M29 39H44M5 30V43" fill="none" stroke="#291d51" stroke-width="3" class=""/></svg><b>Луч и зеркала</b></summary><p><strong>Направь луч через все зеркала к приёмнику.</strong></p><p>За верный ответ поверни одно зеркало. Луч входит слева по синей стрелке и отражается под прямым углом. Зажги все зеркала одновременно и выведи луч к жёлтой стрелке справа.</p></details>
+<details class="mode" id="mode-duel"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M8 6L15 8L40 38L36 42L9 13ZM40 6L33 8L8 38L12 42L39 13Z" fill="#fffefa" stroke="#291d51" stroke-width="3" class=""/><path d="M7 29L19 39M41 29L29 39" fill="none" stroke="#291d51" stroke-width="3" class=""/></svg><b>Дуэль</b></summary><p><strong>Выиграй встречу роботов, сохранив заряд.</strong></p><p>Верный ответ даёт один ход. Пока робот заряжается, атака снимает у него две единицы. Если робот атакует, щит отражает удар и снимает у него одну единицу. При встречных атаках оба теряют по две.</p></details>
+<details class="mode" id="mode-risk"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="24" cy="24" r="18" fill="#ffda54" class=""/><g class="" transform="translate(24 24) scale(0.95)"><path d="M0 -10L3 -3L10 -2L5 3L6 10L0 7L-6 10L-5 3L-10 -2L-3 -3Z" fill="#fffefa" stroke="#291d51" stroke-width="3" class=""/></g></svg><b>Банк очков</b></summary><p><strong>Перенеси 18 игровых очков в банк.</strong></p><p>Верный ответ даёт один ход. Добавь пакет в накопитель или перенеси все собранные очки в банк. Накопитель вмещает 12 очков, при переполнении он очистится, а банк сохранится. Игровые очки не меняют баланс монет.</p></details>
+<details class="mode" id="mode-target"><summary><svg class="tgIco" aria-hidden="true" viewBox="0 0 48 48" stroke="#291d51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="24" cy="24" r="19" fill="#ff7198" class=""/><circle cx="24" cy="24" r="13" fill="#fffefa" class=""/><circle cx="24" cy="24" r="6" fill="#ff7198" class=""/><path d="M24 24L43 5M43 12V5h-7" fill="none" stroke="#291d51" stroke-width="3" class=""/></svg><b>Попади в цель</b></summary><p><strong>Поймай мишень шесть раз.</strong></p><p>За верный ответ получи одну попытку. Нажми «Лови», когда вертикальная метка окажется между краями мишени. После каждого попадания мишень сдвигается. Торопиться не нужно, метка вернётся.</p></details></div><p id="nothing" hidden>Попробуй другое название игры.</p>
+</section>
+<section id="jump"><h2>Ссылки на разделы</h2><div class="linkgrid">
+<div><b>Новая школа</b><a href="https://school.tokacrm.ru/#games=english200">200 новых тем английского</a><a href="https://school.tokacrm.ru/#games=english-listening">Аудирование</a><a href="https://school.tokacrm.ru/#games=social-ege">Обществознание · ЕГЭ</a><a href="https://school.tokacrm.ru/#games=social-oge">Обществознание · ОГЭ</a><a href="https://school.tokacrm.ru/#games=math-progression">Арифметическая прогрессия</a></div>
+<div><b>Лингватория</b><a href="https://linguatoria.ru/#games=english200">200 новых тем английского</a><a href="https://linguatoria.ru/#games=english-listening">Аудирование</a><a href="https://linguatoria.ru/#games=social-ege">Обществознание · ЕГЭ</a><a href="https://linguatoria.ru/#games=social-oge">Обществознание · ОГЭ</a><a href="https://linguatoria.ru/#games=math-progression">Арифметическая прогрессия</a></div>
+</div><p>Если школа просит войти, авторизуйтесь и откройте ссылку ещё раз. Преподавателю нужен доступ к соответствующему предмету.</p>
+<p>Всего вариантов заданий по классам и экзаменам — 1 194 941. В каждой теме их не меньше 120. Все 30 игр одной темы используют общую очередь. При смене темы или класса школа учитывает 512 последних вопросов по предмету и сначала предлагает незнакомые задания. Когда набор исчерпан, задания могут повторяться. В английском на отдельный уровень приходится от 30 заданий. Для экзаменов это тренировка тем и навыков, включая упражнения с выбором ответа. Свободные сочинения, почерк и произношение в играх автоматически не оцениваются.</p>
+<div class="inline"><a href="coverage.html">Карта программы и источники</a><a href="social-program.html">Обществознание по урокам</a><a href="#pupil">Вернуться к началу</a></div>
+<p><small>Британская озвучка создана голосом Alice в <a href="https://elevenlabs.io/">ElevenLabs</a>.</small></p>
+</section>
+</main>
+<script>
+const el=k=>document.getElementById(k),scale=[1,1,1,1,1,1,2,3,4,5,5]
+el('hits').innerHTML=scale.map((v,i)=>'<option value="'+i+'" '+(i===9?'selected':'')+'>'+i+' из 10 · '+(10*i)+'%</option>').join('')
+function calc(){
+ const i=+el('hits').value,n=scale[i],boost=+el('boost').value,room=el('room').valueAsNumber,rate=el('rate').valueAsNumber
+ document.querySelector('.scale').innerHTML=scale.map((m,j)=>'<div class="'+(i===j?'current':'')+'"><small>'+j*10+'%</small><strong>'+m+'</strong></div>').join('')
+ if(!el('room').checkValidity()||!el('rate').checkValidity()||!Number.isFinite(room+rate)){
+    el('pay').textContent='Укажи остаток от 0 до 50 и ставку от 0,01 до 100%.';el('logic').textContent='';return
+ }
+ const base=Math.min(n,room),sum=base*Math.round(rate*100)*boost
+ el('pay').textContent='На счёт придёт '+Math.floor(sum/10000)+' 🪙'
+ el('logic').textContent='По шкале '+n+', из них можно начислить '+base+'. Ставка '+rate.toLocaleString('ru')+'%, множитель ×'+boost+'. Остаток на следующий раунд '+((sum%10000)/10000).toLocaleString('ru',{maximumFractionDigits:4})+'.'
+}
+document.querySelector('.calc').addEventListener('input',calc);calc()
+const modes=[...document.querySelectorAll('.mode')]
+function show(){const v=el('search').value.toLowerCase().trim().replaceAll('ё','е');modes.forEach(m=>m.hidden=!m.querySelector('summary').innerText.toLowerCase().replaceAll('ё','е').includes(v));el('nothing').hidden=modes.some(m=>!m.hidden)}
+el('search').addEventListener('input',show)
+el('open').onclick=()=>{const open=modes.some(m=>!m.hidden&&!m.open);modes.filter(m=>!m.hidden).forEach(m=>m.open=open);el('open').textContent=open?'Свернуть все':'Раскрыть все'}
+let saved=[]
+window.addEventListener('beforeprint',()=>{saved=modes.map(m=>[m.open,m.hidden]);modes.forEach(m=>{m.open=true;m.hidden=false})})
+window.addEventListener('afterprint',()=>modes.forEach((m,i)=>{[m.open,m.hidden]=saved[i]}))
+</script></body></html>
