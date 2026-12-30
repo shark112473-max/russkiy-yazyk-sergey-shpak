@@ -2,33 +2,24 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6036ea">
-<title>Ревизор — игры для подготовки к ЕГЭ по русскому языку</title>
-<meta name="description" content="Игры по русскому языку для подготовки к ЕГЭ. 47 тем, 16 тренажёров, правила и разбор ошибок. Занятия с репетитором Сергеем Шпаком.">
-<meta property="og:title" content="Русский язык Сергей Шпак">
-<meta property="og:description" content="Ревизор • Готовься к ЕГЭ по русскому языку в игре.">
+<title>Ревизор · Игры по предметам, ОГЭ и ЕГЭ</title>
+<meta name="description" content="Игры школы Сергея Шпака. Восемь предметов, от первого класса до ОГЭ и ЕГЭ. По 30 игр в теме, 10 вопросов в раунде.">
+<meta property="og:title" content="Ревизор · Игры по предметам">
+<meta property="og:description" content="Найди свою тему и тренируйся в кабинете школы.">
 <meta property="og:image" content="https://shark112473-max.github.io/russkiy-yazyk-sergey-shpak/assets/cat.webp">
 <link rel="icon" type="image/svg+xml" href="pad.svg">
-
-<link rel="stylesheet" href="style.css?v=4">
-<script defer src="bank.js?v=5"></script><script defer src="decks.js?v=5"></script><script defer src="app.js?v=6"></script>
-<style>.topics-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-radius:16px;background:#ece7ff;color:#4e26c6;font-size:16px;font-weight:700;line-height:1.25;margin-top:16px}.topics-nav small{display:block;font-size:13px;font-weight:500;margin-top:3px}.topics-nav strong{font-size:22px}.topics-nav:hover{background:#e4dcff}body:has(#field) .topics-nav{display:none}</style></head>
-<body>
-<header><div class="wrap head">
-  <a class="brand" href="#home"><img src="pad.svg" alt="" width="48" height="42">Ревизор</a>
-  <nav aria-label="Разделы сайта"><a href="#home" data-nav="games">Темы</a><a href="#catalog" data-nav="catalog">Каталог</a><a href="#links" data-nav="links">Ссылки</a><a href="#progress" data-nav="progress">Прогресс</a></nav>
-  <button type="button" id="music" role="switch" aria-label="Музыка" aria-checked="false"><span>Музыка</span><i></i></button>
-</div></header>
-<div class="wrap"><a class="topics-nav" href="subjects.html"><span>Игры по 8 предметам<small>1–11 классы · ОГЭ · ЕГЭ · Кабинет школы</small></span><strong>→</strong></a></div>
-<main id="app" class="wrap" tabindex="-1"><noscript>Чтобы запустить игры, включите JavaScript в браузере.</noscript></main>
-<footer class="wrap" id="contact">
-  <div class="contact-copy"><strong>Записаться к репетитору по русскому языку</strong><span>Сергей Шпак</span></div>
-  <a class="telegram" href="https://t.me/SergeyShpak" target="_blank" rel="noopener" aria-label="Сергей Шпак в Telegram, @SergeyShpak"><span>Telegram <b>@SergeyShpak</b></span></a>
-</footer>
-<button type="button" id="top" aria-label="К началу страницы" hidden></button>
-<audio id="clatter" preload="auto" src="assets/dice.mp3"></audio>
-<dialog id="toss" aria-label="Бросок кубиков"></dialog>
-<audio id="track" preload="none" loop src="assets/play.mp3"></audio>
-<dialog id="info" aria-labelledby="dialog-title"></dialog><div role="status" id="toast"></div>
+<link rel="preload" href="assets/ru.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="topic-games.css?v=bedfab2e0eb4">
+<script defer src="campus-preview.js?v=bedfab2e0eb4"></script>
+<script defer src="topic-games.js?v=bedfab2e0eb4"></script>
+</head>
+<body data-revizor>
+<header><div class="rvWidth rvHead"><a class="rvBrand" href="#home"><img src="pad.svg" width="49" height="49" alt="">Ревизор</a>
+<nav aria-label="Быстрый выбор"><a href="#home">Все предметы</a><a href="#russian">Русский ЕГЭ</a><a href="#english">Английский</a><a href="#english200">+200 тем</a></nav>
+<a class="rvTutor" href="https://t.me/SergeyShpak" rel="noopener noreferrer" target="_blank">Связаться с Сергеем ↗</a></div></header>
+<main class="rvWidth" data-tk-home><p role="status">Открываем школьный каталог…</p>
+<noscript>Для выбора тем включите JavaScript. Перейти в <a href="https://school.tokacrm.ru/#games">Новую школу</a> или в <a href="https://linguatoria.ru/#games">Лингваторию</a>.</noscript></main>
+<footer class="rvWidth"><div><b>Ревизор · Сергей Шпак</b><p>Занятия по русскому языку и подготовка к ЕГЭ</p></div><a href="https://t.me/SergeyShpak" target="_blank" rel="noopener noreferrer">Записаться на занятие ↗</a></footer>
 </body></html>
